@@ -1,12 +1,12 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<!DOCTYPE html>
+<!-- saved from url=(0057)file:///Users/billie.esser/Downloads/tool-demo%20(1).html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Reclassification Review (Demo)</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="stylesheet" href="./tool-demo_files/css2">
 <style>
 /* Layout: a library work tool. Header with the five-stage logic model as a strip of catalog cards,
    then a review log (list) or one review's stage-by-stage record (detail). Mono face for call-number-like IDs, dates, ISBNs. */
@@ -156,6 +156,15 @@ a.btn.mailbtn { text-decoration: none; font: 500 0.85rem var(--sans); padding: 6
 .assignpick { display: grid; gap: 8px; max-width: 460px; }
 .results { display: grid; gap: 6px; }
 .hit { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.tour { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r); padding: 18px 20px; display: grid; gap: 12px; }
+.tour-h { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: end; }
+.tour-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: t; }
+.tour-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); counter-increment: t; }
+.tour-list li.done { background: var(--good-soft); border-color: transparent; }
+.tour-list li input { margin-top: 4px; accent-color: var(--accent); width: 18px; height: 18px; }
+.tour-list li b::before { content: counter(t) ". "; color: var(--accent); }
+.tour-list li .who { font-size: .78rem; color: var(--muted); }
+.tour-list li p { font-size: .9rem; grid-column: 2; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: var(--r); font-size: 0.9rem; z-index: 20; max-width: calc(100% - 32px); }
 @media (prefers-reduced-motion: no-preference) { .toast { transition: opacity .2s; } }
 </style>
@@ -171,24 +180,27 @@ a.btn.mailbtn { text-decoration: none; font: 500 0.85rem var(--sans); padding: 6
   </header>
 
 
-  <div class="notice warn" style="display:grid;gap:6px">
-    <strong>Demo with sample data.</strong>
-    <span>You're viewing as the Director of School Libraries. Try anything: start a review, add evidence, assign reviewers, post in a discussion, approve a decision. Nothing is saved or sent, and reloading the page resets it. Titles and people here are made up.</span>
-    <span><a href="index.html">← Back to the overview and feedback form</a></span>
-  </div>
+  <section class="tour" aria-label="Practice walkthrough">
+    <div class="tour-h">
+      <div><span class="eyebrow">Practice walkthrough · sample data</span><h2 style="margin-top:6px">Try the review process, one step at a time</h2></div>
+      <span class="muted" id="tour-count" style="font-size:.88rem">0 of 8 done</span>
+    </div>
+    <p class="muted" style="font-size:.9rem">You're playing every role here, including the Director. Titles and people are made up, nothing is saved or sent, and reloading resets everything. Tick each step as you finish it. When you're ready to do a real review, use the <a href="file:///Users/billie.esser/Downloads/review.html">Review Form</a>. <a href="file:///Users/billie.esser/Downloads/index.html">Back to the overview</a></p>
+    <ol class="tour-list" id="tour-list"><li><input type="checkbox" id="tour-0"><label for="tour-0" style="display: grid; gap: 2px; cursor: pointer;"><b>Check who raised it</b><span class="who">Flagging librarian</span></label><p>Click Start a review and choose "A parent or guardian." See how the tool sends that concern to Board Policy IF instead.</p></li><li><input type="checkbox" id="tour-1"><label for="tour-1" style="display: grid; gap: 2px; cursor: pointer;"><b>Flag a title</b><span class="who">Flagging librarian</span></label><p>Choose the librarian option, fill in a title of your own, and press Start review (Stage 1).</p></li><li><input type="checkbox" id="tour-2"><label for="tour-2" style="display: grid; gap: 2px; cursor: pointer;"><b>Add the evidence</b><span class="who">Flagging librarian</span></label><p>On your new review, open Stage 2 and fill in the evidence. Watch each check turn green, then save.</p></li><li><input type="checkbox" id="tour-3"><label for="tour-3" style="display: grid; gap: 2px; cursor: pointer;"><b>Assign reviewers</b><span class="who">Director</span></label><p>On your review, use Assigned reviewers to add three people from different grade bands. Try Email all waiting to see the assignment email (don't send it).</p></li><li><input type="checkbox" id="tour-4"><label for="tour-4" style="display: grid; gap: 2px; cursor: pointer;"><b>Record a recommendation</b><span class="who">Assigned reviewer</span></label><p>Open The Night Garden (sample). Assign yourself, then add your recommendation in Stage 3.</p></li><li><input type="checkbox" id="tour-5"><label for="tour-5" style="display: grid; gap: 2px; cursor: pointer;"><b>Talk it through</b><span class="who">Whole team</span></label><p>On The Night Garden, reply to Marcus's question in the Discussion, then mark it resolved.</p></li><li><input type="checkbox" id="tour-6"><label for="tour-6" style="display: grid; gap: 2px; cursor: pointer;"><b>Record the outcome</b><span class="who">Director</span></label><p>Open Signal Fires (sample). All three reviewers agree, so record the outcome in Stage 4.</p></li><li><input type="checkbox" id="tour-7"><label for="tour-7" style="display: grid; gap: 2px; cursor: pointer;"><b>Apply the change</b><span class="who">Director</span></label><p>Still on Signal Fires, confirm the changes in Stage 5 to close the review. Check the Closed filter in the Review log.</p></li></ol>
+  </section>
 
-  <section aria-label="Process at a glance" class="model" id="model"></section>
+  <section aria-label="Process at a glance" class="model" id="model"><div class="card"><span class="num">Stage 1</span><h3>Flag</h3><span class="who">Flagging librarian</span><p style="font-size:.85rem">Records the title, its platform setting and how the mismatch was noticed.</p><div class="gate"><b>Opens next stage: </b>Title, format, current and proposed grade band</div></div><div class="card"><span class="num">Stage 2</span><h3>Evidence</h3><span class="who">Flagging librarian</span><p style="font-size:.85rem">Reads the whole work and gathers professional sources.</p><div class="gate"><b>Opens next stage: </b>Read in full, 2+ professional reviews, basis tied to criteria</div></div><div class="card"><span class="num">Stage 3</span><h3>Team review</h3><span class="who">Assigned reviewers</span><p style="font-size:.85rem">The Director assigns 3+ reviewers; each reads the title and records a recommendation.</p><div class="gate"><b>Opens next stage: </b>3+ recommendations from 2+ grade bands</div></div><div class="card"><span class="num">Stage 4</span><h3>Decision</h3><span class="who">Director of School Libraries</span><p style="font-size:.85rem">Approves retain, reclassify or correct the record.</p><div class="gate"><b>Opens next stage: </b>Outcome and reasons recorded</div></div><div class="card"><span class="num">Stage 5</span><h3>Apply</h3><span class="who">Director of School Libraries</span><p style="font-size:.85rem">Changes the platform setting or catalog and tells building librarians.</p><div class="gate"><b>Opens next stage: </b>Changes confirmed, librarians notified</div></div></section>
 
-  <div id="status" class="notice" hidden></div>
+  <div id="status" class="notice" hidden=""></div>
 
   <nav class="tabs" role="tablist" id="tabs">
     <button class="tab" role="tab" id="tab-log" aria-selected="true">Review log</button>
     <button class="tab" role="tab" id="tab-new" aria-selected="false">Start a review</button>
   </nav>
 
-  <main id="view"></main>
+  <main id="view"><div style="display:grid;gap:12px"><div style="display:grid;gap:10px"><div class="notice warn">1 review is ready for your decision.</div><div class="filters" role="group" aria-label="Filter reviews"><button class="chip" aria-pressed="true">Open</button><button class="chip" aria-pressed="false">Waiting on me</button><button class="chip" aria-pressed="false">Needs reviewers</button><button class="chip" aria-pressed="false">Needs my decision (1)</button><button class="chip" aria-pressed="false">Closed</button><button class="chip" aria-pressed="false">All</button><span class="muted" style="font-size:.85rem;margin-left:6px">3 open · 3 total</span></div></div><div class="tablewrap"><table><thead><tr><th>Review</th><th>Title</th><th>Format</th><th>Grade band</th><th>Stage</th><th>Team review due</th><th>Flagged by</th></tr></thead><tbody><tr tabindex="0"><td class="mono">RC-261103-A1N7</td><td><div class="t">The Night Garden (sample)</div><div class="muted">M. Ellery</div><div class="muted" style="font-size:.8rem;margin-top:4px">2 posts<span class="openq"> · 1 open question</span></div></td><td>Digital: ebook</td><td>Elementary (K–5)<span class="muted"> → </span>Middle (6–8)</td><td><span class="pill s3">3. Team review</span></td><td class="mono late">Dec 1, 2026 · past</td><td>Ana Torres</td></tr><tr tabindex="0"><td class="mono">RC-261020-B7K2</td><td><div class="t">Signal Fires (sample)</div><div class="muted">J. Corrigan</div></td><td>Digital: audiobook</td><td>Middle (6–8)<span class="muted"> → </span>High (9–12)</td><td><span class="pill s4">4. Decision</span></td><td class="mono">Nov 17, 2026</td><td>Dana Okafor</td></tr><tr tabindex="0"><td class="mono">RC-260915-C2P9</td><td><div class="t">Bright River Atlas (sample)</div><div class="muted">L. Park</div></td><td>Print</td><td>Elementary (K–5)<span class="muted"> → </span>Elementary (K–5)</td><td><span class="pill s5">5. Apply</span><div class="muted" style="font-size:.8rem;margin-top:4px">Correct the record</div></td><td class="mono">Oct 13, 2026</td><td>Priya Shah</td></tr></tbody></table></div><p class="muted" style="font-size:.82rem">Team review target: 20 school days from the flag (weekends skipped; holidays not counted).</p></div></main>
 </div>
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" hidden=""></div>
 
 <script>
 /* DEMO MODE: a stand-in for the shared database. Everything lives in this browser tab only.
@@ -256,7 +268,7 @@ a.btn.mailbtn { text-decoration: none; font: 500 0.85rem var(--sans); padding: 6
   const user = {
     async id() { return "u-director"; }, async canEdit() { return true; }, async isOwner() { return true; }, async can() { return true; },
     async profiles(ids) { const o = {}; ids.forEach(i => o[i] = TEAM[i] ? { id: i, ...TEAM[i] } : { id: i, name: "" }); return o; },
-    async search(q) { q = (q || "").toLowerCase(); return Object.entries(TEAM).filter(([id, p]) => id !== "u-director" && p.name.toLowerCase().includes(q)).map(([id, p]) => ({ id, ...p })); },
+    async search(q) { q = (q || "").toLowerCase(); return Object.entries(TEAM).filter(([id, p]) => p.name.toLowerCase().includes(q)).map(([id, p]) => ({ id, ...p })); },
   };
   window.claude = { use: async (name) => name === "db" ? db : name === "user" ? user : null };
 })();
@@ -914,5 +926,37 @@ a.btn.mailbtn { text-decoration: none; font: 500 0.85rem var(--sans); padding: 6
 })();
 </script>
 
-</body>
-</html>
+<script>
+(() => {
+  const STEPS = [
+    ["Flagging librarian", "Check who raised it", "Click Start a review and choose \"A parent or guardian.\" See how the tool sends that concern to Board Policy IF instead."],
+    ["Flagging librarian", "Flag a title", "Choose the librarian option, fill in a title of your own, and press Start review (Stage 1)."],
+    ["Flagging librarian", "Add the evidence", "On your new review, open Stage 2 and fill in the evidence. Watch each check turn green, then save."],
+    ["Director", "Assign reviewers", "On your review, use Assigned reviewers to add three people from different grade bands. Try Email all waiting to see the assignment email (don't send it)."],
+    ["Assigned reviewer", "Record a recommendation", "Open The Night Garden (sample). Assign yourself, then add your recommendation in Stage 3."],
+    ["Whole team", "Talk it through", "On The Night Garden, reply to Marcus's question in the Discussion, then mark it resolved."],
+    ["Director", "Record the outcome", "Open Signal Fires (sample). All three reviewers agree, so record the outcome in Stage 4."],
+    ["Director", "Apply the change", "Still on Signal Fires, confirm the changes in Stage 5 to close the review. Check the Closed filter in the Review log."],
+  ];
+  const KEY = "reclass-tour-v1"; let done = [];
+  try { done = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (_) {}
+  const list = document.getElementById("tour-list"), count = document.getElementById("tour-count");
+  function draw() {
+    list.replaceChildren();
+    STEPS.forEach(([who, title, text], i) => {
+      const li = document.createElement("li"); if (done.includes(i)) li.className = "done";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "tour-" + i; cb.checked = done.includes(i);
+      cb.addEventListener("change", () => { done = cb.checked ? [...new Set([...done, i])] : done.filter(x => x !== i); try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (_) {} draw(); });
+      const lab = document.createElement("label"); lab.htmlFor = cb.id; lab.style.cssText = "display:grid;gap:2px;cursor:pointer";
+      const b = document.createElement("b"); b.textContent = title; const w = document.createElement("span"); w.className = "who"; w.textContent = who;
+      lab.append(b, w); const p = document.createElement("p"); p.textContent = text;
+      li.append(cb, lab, p); list.append(li);
+    });
+    count.textContent = `${done.length} of ${STEPS.length} done`;
+  }
+  draw();
+})();
+</script>
+
+
+</body></html>
