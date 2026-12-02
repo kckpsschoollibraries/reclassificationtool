@@ -1,12 +1,12 @@
-<!DOCTYPE html>
-<!-- saved from url=(0053)file:///Users/billie.esser/Downloads/index%20(2).html -->
-<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Library Reclassification Process</title>
 <meta name="description" content="Draft reclassification process and review tool for school library staff, shared for feedback.">
-<link rel="preconnect" href="https://fonts.googleapis.com/">
-<link rel="stylesheet" href="./index_files/css2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <script>
   /* ===== EDIT THESE TWO LINES ===============================================
      FEEDBACK_EMAIL: where the "Send feedback" button addresses the email.
@@ -92,9 +92,9 @@ footer { font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--li
     <div class="eyebrow">Library Services · Draft for feedback</div>
     <h1>Library Reclassification Process</h1>
     <p>We're piloting a process for moving a library title to a better-fitting grade band, mostly in our digital collection, and a tool to run it. Please read the overview, try the demo, and tell us what you think.</p>
-    <div class="row"><a class="cta" href="file:///Users/billie.esser/Downloads/tool-demo.html">Try the review tool demo →</a><a href="file:///Users/billie.esser/Downloads/index%20(2).html#feedback">Give feedback</a></div>
+    <div class="row"><a class="cta" href="https://kckpsschoollibraries.github.io/reclassificationtool/tool-demo.html">Try the review tool demo →</a><a href="#feedback">Give feedback</a></div>
     <nav class="toc" aria-label="On this page">
-      <a href="file:///Users/billie.esser/Downloads/index%20(2).html#purpose">Purpose</a><a href="file:///Users/billie.esser/Downloads/index%20(2).html#stages">Five stages</a><a href="file:///Users/billie.esser/Downloads/index%20(2).html#roles">Roles</a><a href="file:///Users/billie.esser/Downloads/index%20(2).html#criteria">Criteria</a><a href="file:///Users/billie.esser/Downloads/index%20(2).html#outcomes">Outcomes</a><a href="file:///Users/billie.esser/Downloads/index%20(2).html#legal">Legal background</a><a href="file:///Users/billie.esser/Downloads/index%20(2).html#feedback">Feedback</a>
+      <a href="#purpose">Purpose</a><a href="#stages">Five stages</a><a href="#roles">Roles</a><a href="#criteria">Criteria</a><a href="#outcomes">Outcomes</a><a href="#legal">Legal background</a><a href="#feedback">Feedback</a>
     </nav>
   </header>
 
@@ -194,15 +194,15 @@ footer { font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--li
     <div class="eyebrow">Feedback</div>
     <h2>Tell us what works and what doesn't</h2>
     <p>Answer what you can; everything is optional. When you press <strong>Send feedback</strong>, your email app opens with your answers filled in. Nothing is sent until you press Send there.</p>
-    <div id="form-link" class="notice info" hidden=""></div>
-    <form id="fb" novalidate="">
+    <div id="form-link" class="notice info" hidden></div>
+    <form id="fb" novalidate>
       <div class="cols">
         <label class="q"><span>Your name (optional)</span><input type="text" id="name"></label>
         <label class="q"><span>Your role</span><select id="role"><option value="">Choose…</option><option>Building librarian: elementary</option><option>Building librarian: middle</option><option>Building librarian: high</option><option>District library staff</option><option>Administrator</option><option>Teacher</option><option>Other</option></select></label>
       </div>
-      <div class="q" role="radiogroup" aria-labelledby="q1"><span id="q1">The process is clear and could be applied the same way across schools.</span><div class="scale" data-name="process"><label><input type="radio" name="process" value="1"><span>Strongly disagree</span></label><label><input type="radio" name="process" value="2"><span>Disagree</span></label><label><input type="radio" name="process" value="3"><span>Neutral</span></label><label><input type="radio" name="process" value="4"><span>Agree</span></label><label><input type="radio" name="process" value="5"><span>Strongly agree</span></label></div></div>
-      <div class="q" role="radiogroup" aria-labelledby="q2"><span id="q2">The line between reclassification and a Policy IF reconsideration is clear.</span><div class="scale" data-name="boundary"><label><input type="radio" name="boundary" value="1"><span>Strongly disagree</span></label><label><input type="radio" name="boundary" value="2"><span>Disagree</span></label><label><input type="radio" name="boundary" value="3"><span>Neutral</span></label><label><input type="radio" name="boundary" value="4"><span>Agree</span></label><label><input type="radio" name="boundary" value="5"><span>Strongly agree</span></label></div></div>
-      <div class="q" role="radiogroup" aria-labelledby="q3"><span id="q3">The review tool (demo) would be easy for our team to use.</span><div class="scale" data-name="tool"><label><input type="radio" name="tool" value="1"><span>Strongly disagree</span></label><label><input type="radio" name="tool" value="2"><span>Disagree</span></label><label><input type="radio" name="tool" value="3"><span>Neutral</span></label><label><input type="radio" name="tool" value="4"><span>Agree</span></label><label><input type="radio" name="tool" value="5"><span>Strongly agree</span></label></div></div>
+      <div class="q" role="radiogroup" aria-labelledby="q1"><span id="q1">The process is clear and could be applied the same way across schools.</span><div class="scale" data-name="process"></div></div>
+      <div class="q" role="radiogroup" aria-labelledby="q2"><span id="q2">The line between reclassification and a Policy IF reconsideration is clear.</span><div class="scale" data-name="boundary"></div></div>
+      <div class="q" role="radiogroup" aria-labelledby="q3"><span id="q3">The review tool (demo) would be easy for our team to use.</span><div class="scale" data-name="tool"></div></div>
       <label class="q"><span>What's confusing or hard?</span><textarea id="confusing"></textarea></label>
       <label class="q"><span>What's missing?</span><textarea id="missing"></textarea></label>
       <label class="q"><span>What should we remove or simplify?</span><textarea id="simplify"></textarea></label>
@@ -260,6 +260,5 @@ footer { font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--li
   });
 })();
 </script>
-
-
-</body></html>
+</body>
+</html>
