@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<!-- saved from url=(0053)file:///Users/billie.esser/Downloads/index%20(2).html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Library Reclassification Process</title>
+<meta name="description" content="Draft reclassification process and review tool for school library staff, shared for feedback.">
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="stylesheet" href="./index_files/css2">
+<script>
+  /* ===== EDIT THESE TWO LINES ===============================================
+     FEEDBACK_EMAIL: where the "Send feedback" button addresses the email.
+     FEEDBACK_FORM_URL: optional. Paste a Google Form link to collect feedback
+     there instead; leave it as "" to use email.                            */
+  const FEEDBACK_EMAIL = "billie.esser@kckps.org";
+  const FEEDBACK_FORM_URL = "";
+  /* ======================================================================== */
+</script>
+<style>
+:root {
+  --bg: #f4f6f4; --surface: #ffffff; --sunk: #edf1ee; --ink: #1c2826; --muted: #586966; --line: #d6ddd9;
+  --accent: #1f6b5a; --accent-ink: #ffffff; --accent-soft: #e1eee8;
+  --warn: #9a5806; --warn-soft: #fbefdc; --good: #2a7a3e; --good-soft: #e2f1e5; --crit: #a3302b; --crit-soft: #f8e3e1;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; --r: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #111816; --surface: #19211f; --sunk: #141b19; --ink: #e2eae7; --muted: #98aaa5; --line: #2b3734;
+  --accent: #62c1a5; --accent-ink: #0d1614; --accent-soft: #1b3530;
+  --warn: #e2a84d; --warn-soft: #382a12; --good: #7fcb90; --good-soft: #1b3322; --crit: #ec8a84; --crit-soft: #3b1e1c; color-scheme: dark } }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px max(16px, env(safe-area-inset-right, 0px)) 80px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 40px; }
+h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: 2rem; font-weight: 600; letter-spacing: -0.015em; }
+h2 { font-size: 1.35rem; font-weight: 600; }
+h3 { font-size: 1.02rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); }
+.muted { color: var(--muted); }
+.eyebrow { font: 500 0.72rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+section { display: grid; gap: 16px; scroll-margin-top: 16px; }
+.notice { padding: 12px 14px; border-radius: var(--r); background: var(--warn-soft); border-left: 3px solid var(--warn); font-size: 0.93rem; }
+.notice.info { background: var(--accent-soft); border-left-color: var(--accent); }
+nav.toc { display: flex; gap: 8px; flex-wrap: wrap; }
+nav.toc a { font-size: 0.88rem; text-decoration: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--surface); }
+nav.toc a:hover { border-color: var(--accent); }
+.cta { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; background: var(--accent); color: var(--accent-ink); padding: 10px 18px; border-radius: var(--r); font-weight: 500; }
+.stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.stage { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; display: grid; gap: 6px; align-content: start; }
+.stage .n { font: 500 0.72rem var(--mono); color: var(--accent); }
+.stage .who { font-size: 0.8rem; color: var(--muted); }
+.stage p { font-size: 0.85rem; }
+@media (max-width: 860px) { .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .stages { grid-template-columns: minmax(0, 1fr); } }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; min-width: 560px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 0.72rem var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--sunk); }
+tr:last-child td { border-bottom: 0; }
+ol, ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 70ch; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 640px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+details summary { cursor: pointer; font-weight: 500; }
+details > div { margin-top: 12px; display: grid; gap: 10px; }
+/* Feedback form */
+form { display: grid; gap: 18px; }
+.q { display: grid; gap: 8px; }
+.q > span { font-weight: 500; }
+.scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.scale label { display: grid; justify-items: center; gap: 4px; text-align: center; font-size: 0.76rem; color: var(--muted); padding: 8px 4px; border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; background: var(--surface); line-height: 1.25; }
+.scale label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.scale input { accent-color: var(--accent); margin: 0; }
+@media (max-width: 520px) { .scale { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+input[type="text"], select, textarea { font: 0.95rem var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 9px 10px; width: 100%; min-width: 0; }
+textarea { min-height: 90px; resize: vertical; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn { appearance: none; font: 500 0.92rem var(--sans); border-radius: var(--r); padding: 10px 16px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+footer { font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header style="display:grid;gap:14px">
+    <div class="eyebrow">Library Services · Draft for feedback</div>
+    <h1>Library Reclassification Process</h1>
+    <p>We're piloting a process for moving a library title to a better-fitting grade band, mostly in our digital collection, and a tool to run it. Please read the overview, try the demo, and tell us what you think.</p>
+    <div class="row"><a class="cta" href="file:///Users/billie.esser/Downloads/tool-demo.html">Try the review tool demo →</a><a href="file:///Users/billie.esser/Downloads/index%20(2).html#feedback">Give feedback</a></div>
+    <nav class="toc" aria-label="On this page">
+      <a href="file:///Users/billie.esser/Downloads/index%20(2).html#purpose">Purpose</a><a href="file:///Users/billie.esser/Downloads/index%20(2).html#stages">Five stages</a><a href="file:///Users/billie.esser/Downloads/index%20(2).html#roles">Roles</a><a href="file:///Users/billie.esser/Downloads/index%20(2).html#criteria">Criteria</a><a href="file:///Users/billie.esser/Downloads/index%20(2).html#outcomes">Outcomes</a><a href="file:///Users/billie.esser/Downloads/index%20(2).html#legal">Legal background</a><a href="file:///Users/billie.esser/Downloads/index%20(2).html#feedback">Feedback</a>
+    </nav>
+  </header>
+
+  <section id="purpose">
+    <div class="eyebrow">Purpose and scope</div>
+    <h2>Reclassification decides where a book belongs, never whether students may have it</h2>
+    <p>A district librarian flags a title they believe is assigned to the wrong grade band. Librarians from across grade bands review it together, talk it through, and reach a recommendation with the Director of School Libraries, who records the outcome and applies the change. On the digital platform, a change updates the title's audience setting for every school at once. Print changes are rare.</p>
+    <div class="notice"><strong>What this does not cover.</strong> A concern from a parent, guardian, student, staff member or administrator is a reconsideration request. It follows the district process in Board Policy IF, not this one.</div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Term</th><th>What it means</th><th>Handled by</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Reclassification</strong></td><td>Moving a title to a better-fitting grade band after professional review</td><td>This team</td></tr>
+        <tr><td>Reconsideration</td><td>A formal review requested by anyone who objects to a title</td><td>Board Policy IF</td></tr>
+        <tr><td>Weeding</td><td>Routine removal for condition, outdated information or low use</td><td>Building librarians; Director for digital licenses</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="stages">
+    <div class="eyebrow">How a review runs</div>
+    <h2>Five stages, each with a check before the next opens</h2>
+    <div class="stages">
+      <div class="stage"><span class="n">Stage 1</span><h3>Flag</h3><span class="who">Flagging librarian</span><p>Records the title, its platform setting and how the mismatch was noticed.</p></div>
+      <div class="stage"><span class="n">Stage 2</span><h3>Evidence</h3><span class="who">Flagging librarian</span><p>Reads the whole work; gathers 2+ professional reviews; ties the reason to the criteria.</p></div>
+      <div class="stage"><span class="n">Stage 3</span><h3>Team review</h3><span class="who">Assigned reviewers</span><p>The Director assigns 3+ reviewers from 2+ grade bands; each records a recommendation.</p></div>
+      <div class="stage"><span class="n">Stage 4</span><h3>Decision</h3><span class="who">Director of School Libraries</span><p>Approves retain, reclassify or correct the record.</p></div>
+      <div class="stage"><span class="n">Stage 5</span><h3>Apply</h3><span class="who">Director of School Libraries</span><p>Changes the platform setting or catalog and tells building librarians.</p></div>
+    </div>
+    <p class="muted">Target for the team review: 20 school days from the flag. The title stays where it is and stays available until a decision is made.</p>
+  </section>
+
+  <section id="roles">
+    <div class="eyebrow">Roles</div>
+    <h2>Who does what</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Role</th><th>Responsibilities</th></tr></thead>
+      <tbody>
+        <tr><td>Flagging librarian</td><td>Notices the mismatch, reads the title in full, gathers professional reviews, completes the review form</td></tr>
+        <tr><td>Assigned reviewers (3+, from 2+ grade bands)</td><td>Read the title and evidence; recommend retain, reclassify or correct the record</td></tr>
+        <tr><td>Director of School Libraries</td><td>Manages the Sora consortium (district-wide) collection</td></tr>
+        <tr><td>Building librarians</td><td>Told of outcomes before changes take effect; move print copies when needed</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="criteria">
+    <div class="eyebrow">Evaluation criteria</div>
+    <h2>A title moves only when the professional evidence points to another grade band</h2>
+    <div class="cols">
+      <div class="card"><h3>What reviewers consider</h3><ul>
+        <li>Interest level (the age it's written for), separate from reading level</li>
+        <li>Professional reviewers' recommended grades (<em>SLJ</em>, <em>Booklist</em>, <em>Kirkus</em>, <em>The Horn Book</em>)</li>
+        <li>Publisher age range and AR interest level (LG, MG, MG+, UG)</li>
+        <li>Literary quality, accuracy and authority (Board Policy IF criteria)</li>
+        <li>Curriculum connections at each grade band</li>
+        <li>Theme, maturity and complexity of the work as a whole</li>
+      </ul></div>
+      <div class="card"><h3>Never grounds on their own</h3><ul>
+        <li>A single passage, scene, word or image out of context</li>
+        <li>Profanity, or references to sex or the body, apart from the whole work</li>
+        <li>Characters or authors of a particular race, ethnicity, religion, gender identity or sexual orientation</li>
+        <li>A viewpoint someone disagrees with</li>
+        <li>A reading level that differs from the grade band</li>
+        <li>Lists of titles circulated online or by outside groups</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="outcomes">
+    <div class="eyebrow">Outcomes</div>
+    <h2>Every outcome keeps the title available somewhere in the district</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Outcome</th><th>Digital collection</th><th>Print</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Retain</strong></td><td>Setting stays; review is logged</td><td>Copies stay; review is logged</td></tr>
+        <tr><td><strong>Reclassify</strong></td><td>Audience setting changed for every school</td><td>Copies move; catalog updated</td></tr>
+        <tr><td><strong>Correct the record</strong></td><td>Only platform or catalog metadata is fixed</td><td>Only the catalog record is fixed</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted">Removal is not an outcome of this process. Only Board Policy IF can remove a title. Restricted shelves, permission slips and warning labels are not outcomes either.</p>
+  </section>
+
+  <section id="legal">
+    <div class="eyebrow">Legal background</div>
+    <h2>Reclassification is a professional judgment, not a legal finding</h2>
+    <p class="muted">Summary of guidance from the Kansas Library Association (Fall 2023) and the ACLU of Kansas. Not legal advice; confirm specific situations with district counsel.</p>
+    <details><summary>Read the legal points</summary><div>
+      <p><strong>Kansas protects librarians acting in their role.</strong> An affirmative defense applies under <a href="https://www.kslegislature.gov/li_2024s/b2023_24/statute/021_000_0000_chapter/021_064_0000_article/021_064_0001_section/021_064_0001_k/">K.S.A. 21-6401</a> and <a href="https://www.kslegislature.gov/li_2024s/b2023_24/statute/021_000_0000_chapter/021_064_0000_article/021_064_0002_section/021_064_0002_k/">K.S.A. 21-6402</a>.</p>
+      <p><strong>Administrators follow the same policy as the public.</strong> They cannot remove a title, or order it moved, outside the reconsideration process. See <a href="https://law.justia.com/cases/federal/district-courts/FSupp/908/864/1457522/">Case v. Unified School District No. 233</a> (D. Kan. 1995).</p>
+      <p><strong>"Pornography" is not a legal term.</strong> Only a judge or jury can declare a work obscene, and sex, nudity, profanity or references to gender identity or sexual orientation do not make a work obscene (<a href="https://en.wikipedia.org/wiki/Jenkins_v._Georgia">Jenkins v. Georgia</a>, 1974). Under the <a href="https://www.milibraries.org/assets/docs/IFToolkit/Explaining%20the%20Miller%20Test.pdf">Miller test</a>, a work must meet all three conditions: patently offensive sexual conduct as defined by state law; appeal to the prurient interest under contemporary community standards; and, taken as a whole, no serious literary, artistic, political or scientific value.</p>
+      <p><strong>"Harmful to minors" is measured against the oldest minors.</strong> Material protected for a 17-year-old cannot be deemed harmful to minors (<a href="https://firstamendment.mtsu.edu/article/virginia-v-american-booksellers-association/">Virginia v. American Booksellers Association</a>).</p>
+      <p><strong>Removal by board vote carries legal risk</strong> of claims that the district violated students' First Amendment rights.</p>
+    </div></details>
+  </section>
+
+  <section id="feedback">
+    <div class="eyebrow">Feedback</div>
+    <h2>Tell us what works and what doesn't</h2>
+    <p>Answer what you can; everything is optional. When you press <strong>Send feedback</strong>, your email app opens with your answers filled in. Nothing is sent until you press Send there.</p>
+    <div id="form-link" class="notice info" hidden=""></div>
+    <form id="fb" novalidate="">
+      <div class="cols">
+        <label class="q"><span>Your name (optional)</span><input type="text" id="name"></label>
+        <label class="q"><span>Your role</span><select id="role"><option value="">Choose…</option><option>Building librarian: elementary</option><option>Building librarian: middle</option><option>Building librarian: high</option><option>District library staff</option><option>Administrator</option><option>Teacher</option><option>Other</option></select></label>
+      </div>
+      <div class="q" role="radiogroup" aria-labelledby="q1"><span id="q1">The process is clear and could be applied the same way across schools.</span><div class="scale" data-name="process"><label><input type="radio" name="process" value="1"><span>Strongly disagree</span></label><label><input type="radio" name="process" value="2"><span>Disagree</span></label><label><input type="radio" name="process" value="3"><span>Neutral</span></label><label><input type="radio" name="process" value="4"><span>Agree</span></label><label><input type="radio" name="process" value="5"><span>Strongly agree</span></label></div></div>
+      <div class="q" role="radiogroup" aria-labelledby="q2"><span id="q2">The line between reclassification and a Policy IF reconsideration is clear.</span><div class="scale" data-name="boundary"><label><input type="radio" name="boundary" value="1"><span>Strongly disagree</span></label><label><input type="radio" name="boundary" value="2"><span>Disagree</span></label><label><input type="radio" name="boundary" value="3"><span>Neutral</span></label><label><input type="radio" name="boundary" value="4"><span>Agree</span></label><label><input type="radio" name="boundary" value="5"><span>Strongly agree</span></label></div></div>
+      <div class="q" role="radiogroup" aria-labelledby="q3"><span id="q3">The review tool (demo) would be easy for our team to use.</span><div class="scale" data-name="tool"><label><input type="radio" name="tool" value="1"><span>Strongly disagree</span></label><label><input type="radio" name="tool" value="2"><span>Disagree</span></label><label><input type="radio" name="tool" value="3"><span>Neutral</span></label><label><input type="radio" name="tool" value="4"><span>Agree</span></label><label><input type="radio" name="tool" value="5"><span>Strongly agree</span></label></div></div>
+      <label class="q"><span>What's confusing or hard?</span><textarea id="confusing"></textarea></label>
+      <label class="q"><span>What's missing?</span><textarea id="missing"></textarea></label>
+      <label class="q"><span>What should we remove or simplify?</span><textarea id="simplify"></textarea></label>
+      <label class="q"><span>Anything else?</span><textarea id="other"></textarea></label>
+      <div class="row"><button class="btn primary" type="submit">Send feedback</button><button class="btn" type="button" id="copy">Copy my answers</button><span class="muted" id="msg" aria-live="polite"></span></div>
+    </form>
+  </section>
+
+  <footer>Draft for discussion. Sources: Board Policy IF (Textbooks, Instructional Materials and Media Centers); ALA <a href="https://www.ala.org/advocacy/intfreedom/librarybill">Library Bill of Rights</a>; Kansas Library Association, Fall 2023; ACLU of Kansas.</footer>
+</div>
+
+<script>
+(() => {
+  const LEVELS = ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"];
+  document.querySelectorAll(".scale").forEach(box => {
+    const name = box.dataset.name;
+    LEVELS.forEach((l, i) => {
+      const lab = document.createElement("label");
+      const inp = document.createElement("input"); inp.type = "radio"; inp.name = name; inp.value = String(i + 1);
+      const sp = document.createElement("span"); sp.textContent = l;
+      lab.append(inp, sp); box.append(lab);
+    });
+  });
+  if (FEEDBACK_FORM_URL && /^https:\/\//.test(FEEDBACK_FORM_URL)) {
+    const n = document.getElementById("form-link");
+    n.hidden = false; n.append("Prefer a form? ");
+    const a = document.createElement("a"); a.href = FEEDBACK_FORM_URL; a.textContent = "Give feedback in our Google Form"; a.target = "_blank"; a.rel = "noopener";
+    n.append(a);
+  }
+  const val = id => (document.getElementById(id).value || "").trim();
+  const pick = name => { const c = document.querySelector(`input[name="${name}"]:checked`); return c ? `${c.value} (${LEVELS[c.value - 1]})` : "—"; };
+  function compose() {
+    return [
+      "Feedback on the library reclassification process and review tool", "",
+      "Name: " + (val("name") || "—"), "Role: " + (val("role") || "—"), "",
+      "The process is clear and could be applied the same way across schools: " + pick("process"),
+      "The line between reclassification and a Policy IF reconsideration is clear: " + pick("boundary"),
+      "The review tool would be easy for our team to use: " + pick("tool"), "",
+      "What's confusing or hard?", val("confusing") || "—", "",
+      "What's missing?", val("missing") || "—", "",
+      "What should we remove or simplify?", val("simplify") || "—", "",
+      "Anything else?", val("other") || "—",
+    ].join("\n");
+  }
+  const msg = document.getElementById("msg");
+  document.getElementById("fb").addEventListener("submit", e => {
+    e.preventDefault();
+    const subject = "Reclassification process feedback" + (val("role") ? " (" + val("role") + ")" : "");
+    location.href = "mailto:" + encodeURIComponent(FEEDBACK_EMAIL).replace(/%40/g, "@") + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(compose());
+    msg.textContent = "Your email app should open now. If it doesn't, use Copy my answers and email them to " + FEEDBACK_EMAIL + ".";
+  });
+  document.getElementById("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(compose()); msg.textContent = "Copied. Paste into an email to " + FEEDBACK_EMAIL + "."; }
+    catch (_) { msg.textContent = "Couldn't copy automatically. Select your answers and copy them by hand."; }
+  });
+})();
+</script>
+
+
+</body></html>

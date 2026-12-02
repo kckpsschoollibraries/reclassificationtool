@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reclassification Review (Demo)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a library work tool. Header with the five-stage logic model as a strip of catalog cards,
+   then a review log (list) or one review's stage-by-stage record (detail). Mono face for call-number-like IDs, dates, ISBNs. */
+:root {
+  --bg: #f4f6f4; --surface: #ffffff; --sunk: #edf1ee; --ink: #1c2826; --muted: #586966; --line: #d6ddd9;
+  --accent: #1f6b5a; --accent-ink: #ffffff; --accent-soft: #e1eee8;
+  --good: #2a7a3e; --good-soft: #e2f1e5; --warn: #9a5806; --warn-soft: #fbefdc;
+  --crit: #a3302b; --crit-soft: #f8e3e1; --info: #2d5a86; --info-soft: #e3ecf6;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 6px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111816; --surface: #19211f; --sunk: #141b19; --ink: #e2eae7; --muted: #98aaa5; --line: #2b3734;
+  --accent: #62c1a5; --accent-ink: #0d1614; --accent-soft: #1b3530;
+  --good: #7fcb90; --good-soft: #1b3322; --warn: #e2a84d; --warn-soft: #382a12;
+  --crit: #ec8a84; --crit-soft: #3b1e1c; --info: #8fb8e2; --info-soft: #1b2a3a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111816; --surface: #19211f; --sunk: #141b19; --ink: #e2eae7; --muted: #98aaa5; --line: #2b3734;
+  --accent: #62c1a5; --accent-ink: #0d1614; --accent-soft: #1b3530;
+  --good: #7fcb90; --good-soft: #1b3322; --warn: #e2a84d; --warn-soft: #382a12;
+  --crit: #ec8a84; --crit-soft: #3b1e1c; --info: #8fb8e2; --info-soft: #1b2a3a; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; line-height: 1.25; }
+h1 { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 1.2rem; font-weight: 600; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font: 500 0.72rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+a { color: var(--accent); }
+
+header.top { display: grid; gap: 10px; }
+.notice { padding: 12px 14px; border-radius: var(--r); background: var(--info-soft); color: var(--ink); border-left: 3px solid var(--info); font-size: 0.92rem; }
+.notice.warn { background: var(--warn-soft); border-left-color: var(--warn); }
+.notice.crit { background: var(--crit-soft); border-left-color: var(--crit); }
+.notice.good { background: var(--good-soft); border-left-color: var(--good); }
+
+/* Logic model strip */
+.model { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.model .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 12px 14px; display: grid; gap: 6px; align-content: start; position: relative; }
+.model .card .num { font: 500 0.72rem/1 var(--mono); color: var(--accent); }
+.model .card .who { font-size: 0.8rem; color: var(--muted); }
+.model .card .gate { font-size: 0.82rem; border-top: 1px dashed var(--line); padding-top: 6px; }
+.model .card .gate b { font-weight: 600; }
+@media (max-width: 860px) { .model { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .model { grid-template-columns: minmax(0, 1fr); } }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.tab { appearance: none; border: 0; background: none; font: 500 0.95rem var(--sans); color: var(--muted); padding: 10px 14px; border-bottom: 2px solid transparent; cursor: pointer; margin-bottom: -1px; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tab:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Buttons and fields */
+button.btn { appearance: none; font: 500 0.9rem var(--sans); border-radius: var(--r); padding: 8px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+button.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.btn.link { border: 0; background: none; padding: 4px 0; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+button.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.grid3 { display: grid; grid-template-columns: 2fr 1fr; gap: 10px 14px; }
+@media (max-width: 640px) { .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); } }
+.full { grid-column: 1 / -1; }
+label.f { display: grid; gap: 5px; font-size: 0.86rem; font-weight: 500; min-width: 0; }
+label.f .hint { font-weight: 400; color: var(--muted); font-size: 0.8rem; }
+input[type="text"], input[type="date"], select, textarea { font: 0.95rem var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; width: 100%; min-width: 0; }
+textarea { min-height: 80px; resize: vertical; }
+fieldset { border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-size: 0.86rem; font-weight: 600; padding: 0 4px; }
+label.c { display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; }
+label.c input { margin-top: 4px; accent-color: var(--accent); flex: none; }
+form { display: grid; gap: 16px; }
+
+/* Panels */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: grid; gap: 16px; min-width: 0; }
+
+/* Log table */
+.filters { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.chip { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 0.82rem var(--sans); padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 0.9rem; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 0.72rem var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--sunk); }
+tr:last-child td { border-bottom: 0; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--sunk); }
+td .t { font-weight: 600; }
+.pill { display: inline-block; font: 500 0.76rem var(--sans); padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.s1, .pill.s2 { background: var(--info-soft); color: var(--info); }
+.pill.s3 { background: var(--warn-soft); color: var(--warn); }
+.pill.s4 { background: var(--accent-soft); color: var(--accent); }
+.pill.s5 { background: var(--accent-soft); color: var(--accent); }
+.pill.done { background: var(--good-soft); color: var(--good); }
+.pill.withdrawn { background: var(--sunk); color: var(--muted); }
+.late { color: var(--crit); font-weight: 500; }
+.empty { padding: 36px 20px; text-align: center; display: grid; gap: 8px; justify-items: center; }
+
+/* Detail */
+.dhead { display: grid; gap: 8px; }
+.stepper { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.step { border-top: 4px solid var(--line); padding-top: 6px; font-size: 0.8rem; color: var(--muted); }
+.step.done { border-top-color: var(--good); color: var(--ink); }
+.step.now { border-top-color: var(--accent); color: var(--ink); font-weight: 600; }
+@media (max-width: 560px) { .step span.lbl { display: none; } }
+.stage { display: grid; gap: 14px; }
+.stage .sh { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.stage.locked { opacity: 0.6; }
+dl.kv { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); gap: 6px 16px; margin: 0; font-size: 0.92rem; }
+dl.kv dt { color: var(--muted); }
+dl.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { dl.kv { grid-template-columns: minmax(0, 1fr); } dl.kv dd { margin-bottom: 6px; } }
+.gates { display: grid; gap: 4px; font-size: 0.88rem; margin: 0; padding: 0; list-style: none; }
+.gates li::before { content: "○ "; color: var(--muted); }
+.gates li.ok::before { content: "● "; color: var(--good); }
+.votes { display: grid; gap: 8px; }
+.vote { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; display: grid; gap: 4px; font-size: 0.9rem; }
+.vote .vh { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tally { display: flex; gap: 8px; flex-wrap: wrap; }
+.tally span { font-size: 0.85rem; padding: 4px 10px; border-radius: var(--r); background: var(--sunk); }
+.thread { display: grid; gap: 10px; }
+.composer { gap: 10px; }
+.post { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; display: grid; gap: 6px; min-width: 0; background: var(--surface); }
+.post.q { border-left: 3px solid var(--warn); }
+.post.q.resolved { border-left-color: var(--good); }
+.post .ph { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.post .ptext { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.93rem; }
+.post .pacts { gap: 14px; }
+.post .pacts .btn.link { font-size: 0.84rem; }
+.replies { display: grid; gap: 8px; margin-left: 14px; padding-left: 12px; border-left: 2px solid var(--line); }
+.replies.flat { margin-left: 0; padding-left: 0; border-left: 0; }
+.replies .post { background: var(--sunk); }
+.openq { color: var(--warn); font-weight: 500; }
+.assignbox { display: grid; gap: 10px; padding: 14px; border-radius: var(--r); background: var(--sunk); }
+.assignees { display: grid; gap: 6px; }
+.assignee { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 0.92rem; }
+.assignee .who { font-weight: 500; min-width: 0; }
+.maillink { font-size: 0.85rem; }
+a.btn.mailbtn { text-decoration: none; font: 500 0.85rem var(--sans); padding: 6px 12px; border-radius: var(--r); border: 1px solid var(--accent); color: var(--accent); background: var(--surface); }
+.assignpick { display: grid; gap: 8px; max-width: 460px; }
+.results { display: grid; gap: 6px; }
+.hit { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: var(--r); font-size: 0.9rem; z-index: 20; max-width: calc(100% - 32px); }
+@media (prefers-reduced-motion: no-preference) { .toast { transition: opacity .2s; } }
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Library Services · Reclassification team</div>
+    <h1>Reclassification Review</h1>
+    <p class="muted">One record per title. Each person completes their stage; the tool checks each stage's requirements before the next one opens. Concerns raised by parents, guardians, students, staff or administrators are not handled here. They follow Board Policy IF.</p>
+  </header>
+
+
+  <div class="notice warn" style="display:grid;gap:6px">
+    <strong>Demo with sample data.</strong>
+    <span>You're viewing as the Director of School Libraries. Try anything: start a review, add evidence, assign reviewers, post in a discussion, approve a decision. Nothing is saved or sent, and reloading the page resets it. Titles and people here are made up.</span>
+    <span><a href="index.html">← Back to the overview and feedback form</a></span>
+  </div>
+
+  <section aria-label="Process at a glance" class="model" id="model"></section>
+
+  <div id="status" class="notice" hidden></div>
+
+  <nav class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" id="tab-log" aria-selected="true">Review log</button>
+    <button class="tab" role="tab" id="tab-new" aria-selected="false">Start a review</button>
+  </nav>
+
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* DEMO MODE: a stand-in for the shared database. Everything lives in this browser tab only.
+   Nothing is saved, shared or sent. Reloading the page resets the sample data. */
+(() => {
+  const iso = (d) => new Date(d + "T15:00:00Z").toISOString();
+  const TEAM = {
+    "u-director": { name: "You (Director of School Libraries)", email: "director@example.org" },
+    "u-ana": { name: "Ana Torres", email: "ana.torres@example.org" },
+    "u-marcus": { name: "Marcus Lee", email: "marcus.lee@example.org" },
+    "u-priya": { name: "Priya Shah", email: "priya.shah@example.org" },
+    "u-dana": { name: "Dana Okafor", email: "dana.okafor@example.org" },
+    "u-sam": { name: "Sam Whitfield", email: "sam.whitfield@example.org" },
+  };
+  const store = {
+    reviews: {
+      "RC-261103-A1N7": { id: "RC-261103-A1N7", title: "The Night Garden (sample)", author: "M. Ellery", isbn: "", format: "Digital: ebook", platform: "District digital collection", settingBefore: "Kids (ages 8–12)", currentBand: "Elementary (K–5)", proposedBand: "Middle (6–8)", recordOnly: false,
+        noticed: "Vendor lists it for ages 8–12, but professional reviews recommend grades 6 and up. A 5th-grade teacher asked whether it fits.", flaggedBy: "u-ana", flaggedAt: iso("2026-11-03"), targetAt: iso("2026-12-01"),
+        evidence: { readFull: true, readDate: "2026-11-06", publisherAge: "Ages 12 and up", sources: [{ source: "School Library Journal", grades: "Gr 6 up" }, { source: "Booklist", grades: "Gr 6–9" }], arIL: "MG+ (6 and up)", arBL: "5.1", awards: "", curriculum: "Grade 7 ELA unit on grief and family", summary: "A quiet novel about a 13-year-old caring for a grandparent with dementia. Theme and emotional complexity are written for middle grades; reading level is accessible.", basis: ["Interest level (the age the book is written for) fits another grade band", "Professional reviewers recommend different grades", "Platform or catalog metadata is wrong"], confirm: true },
+        applied: {}, reviewers: ["u-ana", "u-marcus", "u-priya"], withdrawn: false },
+      "RC-261020-B7K2": { id: "RC-261020-B7K2", title: "Signal Fires (sample)", author: "J. Corrigan", isbn: "", format: "Digital: audiobook", platform: "District digital collection", settingBefore: "Teen (ages 12–14)", currentBand: "Middle (6–8)", proposedBand: "High (9–12)", recordOnly: false,
+        noticed: "Platform audience is Teen 12–14; publisher and reviews place it at 14 and up.", flaggedBy: "u-dana", flaggedAt: iso("2026-10-20"), targetAt: iso("2026-11-17"),
+        evidence: { readFull: true, readDate: "2026-10-24", publisherAge: "Ages 14 and up", sources: [{ source: "Kirkus", grades: "Ages 14–18" }, { source: "The Horn Book", grades: "High school" }], arIL: "UG (9–12)", arBL: "5.8", awards: "State high school reading list", curriculum: "Grade 10 history elective", summary: "A war novel told through letters. The whole work is written for high school readers in theme, structure and historical context.", basis: ["Interest level (the age the book is written for) fits another grade band", "Publisher age range points to another grade band"], confirm: true },
+        applied: {}, reviewers: ["u-dana", "u-sam", "u-ana"], withdrawn: false },
+      "RC-260915-C2P9": { id: "RC-260915-C2P9", title: "Bright River Atlas (sample)", author: "L. Park", isbn: "", format: "Print", platform: "Four elementary schools", settingBefore: "", currentBand: "Elementary (K–5)", proposedBand: "Elementary (K–5)", recordOnly: true,
+        noticed: "Catalog record lists interest level as UG; it is a picture-book atlas for grades 2–5.", flaggedBy: "u-priya", flaggedAt: iso("2026-09-15"), targetAt: iso("2026-10-13"),
+        evidence: { readFull: true, readDate: "2026-09-16", publisherAge: "Ages 7–10", sources: [{ source: "School Library Journal", grades: "Gr 2–5" }, { source: "Booklist", grades: "Gr 2–4" }], arIL: "LG (K–3)", arBL: "4.0", summary: "Illustrated atlas of rivers for young readers.", basis: ["Platform or catalog metadata is wrong"], confirm: true },
+        applied: { catalog: true, notified: true, by: "u-director", at: iso("2026-10-08") }, reviewers: ["u-priya", "u-marcus", "u-dana"], withdrawn: false },
+    },
+    decisions: { "RC-260915-C2P9": { outcome: "correct", toBand: "", note: "Interest level in the catalog was wrong. Title stays in elementary collections.", by: "u-director", at: iso("2026-10-06") } },
+    ballots: {
+      "u-ana": { votes: { "RC-261103-A1N7": { band: "Elementary (K–5)", outcome: "reclassify", toBand: "Middle (6–8)", reason: "Both reviews and the publisher place it at grade 6 and up. The theme fits middle grades.", readFull: true, at: iso("2026-11-10") }, "RC-261020-B7K2": { band: "Elementary (K–5)", outcome: "reclassify", toBand: "High (9–12)", reason: "Reviews and AR interest level agree on high school.", readFull: true, at: iso("2026-10-30") } } },
+      "u-dana": { votes: { "RC-261020-B7K2": { band: "Middle (6–8)", outcome: "reclassify", toBand: "High (9–12)", reason: "Structure and context assume high school background knowledge.", readFull: true, at: iso("2026-10-28") }, "RC-260915-C2P9": { band: "Middle (6–8)", outcome: "correct", reason: "Metadata error only.", readFull: true, at: iso("2026-09-20") } } },
+      "u-sam": { votes: { "RC-261020-B7K2": { band: "High (9–12)", outcome: "reclassify", toBand: "High (9–12)", reason: "Fits our grade 10 elective; better placed in high school collections.", readFull: true, at: iso("2026-11-02") } } },
+      "u-priya": { votes: { "RC-260915-C2P9": { band: "Elementary (K–5)", outcome: "correct", reason: "Catalog record is wrong; placement is right.", readFull: true, at: iso("2026-09-19") } } },
+      "u-marcus": { votes: { "RC-260915-C2P9": { band: "High (9–12)", outcome: "correct", reason: "Agree, fix the record.", readFull: true, at: iso("2026-09-22") } } },
+    },
+    discussion: {
+      "u-marcus": { posts: { p1: { rid: "RC-261103-A1N7", parent: null, kind: "question", text: "Our 5th graders have been checking this out a lot. Should circulation count for keeping it at elementary?", at: iso("2026-11-12"), resolved: false, deleted: false } } },
+      "u-ana": { posts: { p2: { rid: "RC-261103-A1N7", parent: "p1", kind: "reply", text: "Circulation tells us students are interested, but it isn't a reason on its own. If it moves to middle school, 5th graders can still get it through a request.", at: iso("2026-11-12"), resolved: false, deleted: false } } },
+    },
+  };
+  const listeners = {};
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const merge = (a, b) => { for (const k of Object.keys(b)) { const v = b[k]; if (v && typeof v === "object" && !Array.isArray(v) && a[k] && typeof a[k] === "object" && !Array.isArray(a[k])) merge(a[k], v); else a[k] = v; } return a; };
+  const snapOf = (col) => ({ docs: Object.entries(store[col] || {}).map(([id, d]) => ({ id, exists: true, data: () => clone(d), metadata: { fromCache: false, hasPendingWrites: false } })), size: Object.keys(store[col] || {}).length, empty: !Object.keys(store[col] || {}).length, metadata: { fromCache: false, hasPendingWrites: false }, docChanges: () => [] });
+  const fire = (col) => setTimeout(() => (listeners[col] || []).forEach(cb => cb(snapOf(col))), 0);
+  const db = {
+    collection(col) {
+      store[col] = store[col] || {};
+      return {
+        doc(id) {
+          return {
+            id,
+            async get() { const d = store[col][id]; return { id, exists: !!d, data: () => d ? clone(d) : undefined, metadata: { fromCache: false } }; },
+            async set(data) { store[col][id] = clone(data); fire(col); },
+            async update(data) { if (!store[col][id]) throw { code: "invalid_argument", message: "missing" }; merge(store[col][id], clone(data)); fire(col); },
+            async delete() { delete store[col][id]; fire(col); },
+          };
+        },
+        onSnapshot(cb) { (listeners[col] = listeners[col] || []).push(cb); setTimeout(() => cb(snapOf(col)), 0); return () => {}; },
+      };
+    },
+  };
+  const user = {
+    async id() { return "u-director"; }, async canEdit() { return true; }, async isOwner() { return true; }, async can() { return true; },
+    async profiles(ids) { const o = {}; ids.forEach(i => o[i] = TEAM[i] ? { id: i, ...TEAM[i] } : { id: i, name: "" }); return o; },
+    async search(q) { q = (q || "").toLowerCase(); return Object.entries(TEAM).filter(([id, p]) => id !== "u-director" && p.name.toLowerCase().includes(q)).map(([id, p]) => ({ id, ...p })); },
+  };
+  window.claude = { use: async (name) => name === "db" ? db : name === "user" ? user : null };
+})();
+</script>
+
+<script>
+(() => {
+  // ---------- Reference data ----------
+  const STAGES = [
+    { n: 1, key: "flag", name: "Flag", who: "Flagging librarian", does: "Records the title, its platform setting and how the mismatch was noticed.", gate: "Title, format, current and proposed grade band" },
+    { n: 2, key: "evidence", name: "Evidence", who: "Flagging librarian", does: "Reads the whole work and gathers professional sources.", gate: "Read in full, 2+ professional reviews, basis tied to criteria" },
+    { n: 3, key: "team", name: "Team review", who: "Assigned reviewers", does: "The Director assigns 3+ reviewers; each reads the title and records a recommendation.", gate: "3+ recommendations from 2+ grade bands" },
+    { n: 4, key: "decision", name: "Decision", who: "Director of School Libraries", does: "Approves retain, reclassify or correct the record.", gate: "Outcome and reasons recorded" },
+    { n: 5, key: "apply", name: "Apply", who: "Director of School Libraries", does: "Changes the platform setting or catalog and tells building librarians.", gate: "Changes confirmed, librarians notified" },
+  ];
+  const BANDS = ["Elementary (K–5)", "Middle (6–8)", "High (9–12)"];
+  const FORMATS = ["Digital: ebook", "Digital: audiobook", "Print"];
+  const AR = ["LG (K–3)", "MG (4–8)", "MG+ (6 and up)", "UG (9–12)", "Not listed"];
+  const OUTCOMES = { retain: "Retain", reclassify: "Reclassify", correct: "Correct the record" };
+  const BASIS = [
+    "Interest level (the age the book is written for) fits another grade band",
+    "Professional reviewers recommend different grades",
+    "Publisher age range points to another grade band",
+    "Theme, maturity and complexity of the work as a whole",
+    "Platform or catalog metadata is wrong",
+  ];
+  const NOT_GROUNDS = [
+    "A single passage, scene, word or image taken out of context",
+    "Profanity, or references to sex or the body, judged apart from the whole work",
+    "Characters or authors of a particular race, ethnicity, religion, gender identity or sexual orientation",
+    "A viewpoint, political position or doctrine someone disagrees with",
+    "A reading level that differs from the grade band",
+    "Lists of titles circulated online or by outside groups",
+  ];
+
+  // ---------- State ----------
+  const S = {
+    db: null, user: null, uid: null, canEdit: false, canWrite: true,
+    reviews: new Map(), decisions: new Map(), ballots: new Map(), myBallot: null, disc: new Map(), myDisc: null,
+    names: {}, emails: {}, loaded: { reviews: false, decisions: false, ballots: false },
+    tab: "log", filter: "open", openId: null, forms: {},
+  };
+
+  // ---------- DOM helpers ----------
+  const $ = (s) => document.querySelector(s);
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else if (k === "checked" || k === "disabled" || k === "selected") el[k] = !!v;
+      else if (k === "value") el.value = v;
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const k of kids.flat()) if (k != null && k !== false) el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+    return el;
+  }
+  const field = (label, input, hint) => h("label", { class: "f" }, h("span", null, label, hint ? h("span", { class: "hint" }, " · " + hint) : null), input);
+  const txt = (id, value, ph) => h("input", { type: "text", id, value: value || "", placeholder: ph || null });
+  const sel = (id, opts, value, blank) => h("select", { id }, blank ? h("option", { value: "" }, blank) : null, opts.map(o => typeof o === "string" ? h("option", { value: o, selected: o === value }, o) : h("option", { value: o[0], selected: o[0] === value }, o[1])));
+  const area = (id, value, ph) => { const t = h("textarea", { id, placeholder: ph || null }); t.value = value || ""; return t; };
+  const chk = (id, checked, label) => h("label", { class: "c" }, h("input", { type: "checkbox", id, checked }), h("span", null, label));
+  const val = (id) => { const el = document.getElementById(id); return el ? (el.type === "checkbox" ? el.checked : el.value.trim()) : ""; };
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); }
+  function status(msg, kind) { const s = $("#status"); if (!msg) { s.hidden = true; return; } s.className = "notice" + (kind ? " " + kind : ""); s.textContent = msg; s.hidden = false; }
+
+  // ---------- Dates ----------
+  const fmtDate = (iso) => { if (!iso) return "—"; const d = new Date(iso); return isNaN(d) ? "—" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); };
+  function addSchoolDays(iso, n) { const d = new Date(iso); let c = 0; while (c < n) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w !== 0 && w !== 6) c++; } return d.toISOString(); }
+  const todayISO = () => new Date().toISOString().slice(0, 10);
+  const newId = () => { const d = new Date(); const p = (x) => String(x).padStart(2, "0"); return `RC-${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`; };
+
+  // ---------- Derived logic ----------
+  function allVotesFor(id) { const out = []; for (const [uid, b] of S.ballots) { const v = b?.votes?.[id]; if (v && v.outcome) out.push({ uid, ...v }); } return out; }
+  const assigned = (r) => (r && Array.isArray(r.reviewers)) ? r.reviewers : [];
+  // Once reviewers are assigned, only their recommendations count.
+  function votesFor(id) { const r = S.reviews.get(id); const a = assigned(r); const all = allVotesFor(id); return a.length ? all.filter(v => a.includes(v.uid)) : all; }
+  function gates(r) {
+    const e = r.evidence || {}; const votes = votesFor(r.id); const bands = new Set(votes.map(v => v.band)); const d = S.decisions.get(r.id); const a = r.applied || {};
+    const reviewsOk = (e.sources || []).filter(s => s && s.source).length >= 2;
+    const g = {
+      flag: [["Title and author", !!(r.title && r.author)], ["Format", !!r.format], ["Current and proposed grade band", !!(r.currentBand && r.proposedBand && r.currentBand !== r.proposedBand) || r.recordOnly]],
+      evidence: [["Read the whole work", !!e.readFull], ["Two or more professional reviews", reviewsOk], ["Summary of the work as a whole", !!e.summary], ["Basis tied to selection criteria", (e.basis || []).length > 0], ["Confirmed no excluded grounds", !!e.confirm]],
+      team: [["Three or more reviewers assigned", assigned(r).length >= 3], ["Three or more recommendations from assigned reviewers", votes.length >= 3], ["At least two grade bands represented", bands.size >= 2]],
+      decision: [["Outcome approved", !!(d && d.outcome)]],
+      apply: applyGates(r, d, a),
+    };
+    return g;
+  }
+  function applyGates(r, d, a) {
+    if (!d || !d.outcome) return [["Changes applied", false]];
+    const digital = (r.format || "").startsWith("Digital");
+    if (d.outcome === "retain") return [["Building librarians notified (no change)", !!a.notified]];
+    const list = [];
+    if (digital) list.push(["Platform audience setting changed", !!a.platform]); else list.push(["Print copies moved", !!a.moved]);
+    list.push(["Catalog record updated", !!a.catalog]);
+    if (digital && d.outcome !== "retain") list.push(["Setting after recorded", !!a.settingAfter]);
+    list.push(["Building librarians notified", !!a.notified]);
+    return list;
+  }
+  function stageOf(r) {
+    if (r.withdrawn) return { n: 0, label: "Withdrawn", cls: "withdrawn" };
+    const g = gates(r);
+    for (const s of STAGES) if (!g[s.key].every(x => x[1])) return { n: s.n, label: s.name, cls: "s" + s.n };
+    return { n: 6, label: "Closed", cls: "done" };
+  }
+  function tally(id) { const t = { retain: 0, reclassify: 0, correct: 0 }; for (const v of votesFor(id)) if (t[v.outcome] != null) t[v.outcome]++; return t; }
+
+  // ---------- Names ----------
+  const nameOf = (uid) => (uid && S.names[uid]) || (uid === S.uid ? "You" : "A team member");
+  async function resolveNames() {
+    if (!S.user || !S.user.profiles) return;
+    const ids = new Set();
+    for (const r of S.reviews.values()) { if (r.flaggedBy) ids.add(r.flaggedBy); if (r.applied?.by) ids.add(r.applied.by); for (const x of assigned(r)) ids.add(x); }
+    for (const d of S.decisions.values()) if (d.by) ids.add(d.by);
+    for (const uid of S.ballots.keys()) ids.add(uid);
+    for (const uid of S.disc.keys()) ids.add(uid);
+    const missing = [...ids].filter(i => !(i in S.names));
+    if (!missing.length) return;
+    try { const ps = await S.user.profiles(missing); for (const i of missing) { S.names[i] = (ps && ps[i] && ps[i].name) || ""; if (ps && ps[i] && ps[i].email) S.emails[i] = ps[i].email; } render(); } catch (_) {}
+  }
+
+  // ---------- Model strip ----------
+  function renderModel() {
+    const m = $("#model"); m.replaceChildren();
+    for (const s of STAGES) m.append(h("div", { class: "card" }, h("span", { class: "num" }, "Stage " + s.n), h("h3", null, s.name), h("span", { class: "who" }, s.who), h("p", { style: "font-size:.85rem" }, s.does), h("div", { class: "gate" }, h("b", null, "Opens next stage: "), s.gate)));
+  }
+
+  // ---------- Views ----------
+  function render() {
+    // Live updates re-draw the page; keep the cursor where the person was typing.
+    const ae = document.activeElement; const fid = ae && ae.id && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? ae.id : null;
+    let s0 = null, s1 = null; try { if (fid) { s0 = ae.selectionStart; s1 = ae.selectionEnd; } } catch (_) {}
+    renderInner();
+    if (fid) { const el = document.getElementById(fid); if (el && el !== document.activeElement) { el.focus({ preventScroll: true }); try { if (s0 != null) el.setSelectionRange(s0, s1); } catch (_) {} } }
+  }
+  function renderInner() {
+    document.getElementById("tab-log").setAttribute("aria-selected", String(S.tab === "log" || S.tab === "detail"));
+    document.getElementById("tab-new").setAttribute("aria-selected", String(S.tab === "new"));
+    const v = $("#view");
+    if (S.tab === "new") { if (!S.forms.__new) S.forms.__new = newReviewView(); v.replaceChildren(S.forms.__new); return; }
+    if (S.tab === "detail" && S.openId && S.reviews.has(S.openId)) { v.replaceChildren(detailView(S.reviews.get(S.openId))); return; }
+    v.replaceChildren(logView());
+  }
+
+  function logView() {
+    const all = [...S.reviews.values()].sort((a, b) => (b.flaggedAt || "").localeCompare(a.flaggedAt || ""));
+    const isOpen = (r) => { const n = stageOf(r).n; return n >= 1 && n <= 5; };
+    const waitingOnMe = (r) => isOpen(r) && S.uid && assigned(r).includes(S.uid) && !allVotesFor(r.id).some(v => v.uid === S.uid) && !S.decisions.has(r.id);
+    const needsDecision = (r) => stageOf(r).n === 4 && S.canEdit;
+    const needsAssign = (r) => isOpen(r) && S.canEdit && assigned(r).length < 3;
+    const FILTERS = { open: isOpen, mine: waitingOnMe, decide: needsDecision, assign: needsAssign, closed: (r) => !isOpen(r), all: () => true };
+    if (!FILTERS[S.filter]) S.filter = "open";
+    const shown = all.filter(FILTERS[S.filter]);
+    const nMine = all.filter(waitingOnMe).length, nDecide = all.filter(needsDecision).length, nAssign = all.filter(needsAssign).length;
+    const chips = [["open", "Open"], ["mine", `Waiting on me${nMine ? " (" + nMine + ")" : ""}`]];
+    if (S.canEdit) chips.push(["assign", `Needs reviewers${nAssign ? " (" + nAssign + ")" : ""}`], ["decide", `Needs my decision${nDecide ? " (" + nDecide + ")" : ""}`]);
+    chips.push(["closed", "Closed"], ["all", "All"]);
+    const filt = h("div", { style: "display:grid;gap:10px" },
+      (nMine || nDecide) ? h("div", { class: "notice warn" }, [nMine ? `${nMine} review${nMine === 1 ? " is" : "s are"} waiting for your recommendation.` : "", nDecide ? ` ${nDecide} review${nDecide === 1 ? " is" : "s are"} ready for your decision.` : ""].join("").trim()) : null,
+      h("div", { class: "filters", role: "group", "aria-label": "Filter reviews" },
+        chips.map(([k, l]) => h("button", { class: "chip", "aria-pressed": String(S.filter === k), onclick: () => { S.filter = k; render(); } }, l)),
+        h("span", { class: "muted", style: "font-size:.85rem;margin-left:6px" }, `${all.filter(isOpen).length} open · ${all.length} total`)));
+    if (!S.db) return h("div", { class: "panel" }, filt, h("div", { class: "empty" }, h("h3", null, "The shared review log isn't available in this view"), h("p", { class: "muted" }, "Open this page signed in to claude.ai to see and add reviews.")));
+    if (!all.length) return h("div", { class: "panel" }, filt, h("div", { class: "empty" },
+      h("h3", null, S.loaded.reviews ? "No reviews yet" : "Loading reviews…"),
+      h("p", { class: "muted" }, "Every title a librarian flags appears here with its current stage, target date and outcome."),
+      S.loaded.reviews ? h("button", { class: "btn primary", onclick: () => go("new") }, "Start a review") : null));
+    const rows = shown.map(r => {
+      const st = stageOf(r); const due = r.targetAt; const late = st.n >= 1 && st.n <= 3 && due && new Date(due) < new Date();
+      const d = S.decisions.get(r.id);
+      return h("tr", { tabindex: "0", onclick: () => open(r.id), onkeydown: (e) => { if (e.key === "Enter") open(r.id); } },
+        h("td", { class: "mono" }, r.id),
+        h("td", null, h("div", { class: "t" }, r.title || "Untitled"), h("div", { class: "muted" }, r.author || ""), discBadge(r.id)),
+        h("td", null, r.format || "—"),
+        h("td", null, r.currentBand || "—", h("span", { class: "muted" }, " → "), r.proposedBand || "—"),
+        h("td", null, h("span", { class: "pill " + st.cls }, st.n >= 1 && st.n <= 5 ? `${st.n}. ${st.label}` : st.label), d?.outcome ? h("div", { class: "muted", style: "font-size:.8rem;margin-top:4px" }, OUTCOMES[d.outcome]) : null),
+        h("td", { class: "mono" + (late ? " late" : "") }, fmtDate(due), late ? " · past" : ""),
+        h("td", null, nameOf(r.flaggedBy)));
+    });
+    return h("div", { style: "display:grid;gap:12px" }, filt,
+      h("div", { class: "tablewrap" }, h("table", null,
+        h("thead", null, h("tr", null, ["Review", "Title", "Format", "Grade band", "Stage", "Team review due", "Flagged by"].map(t => h("th", null, t)))),
+        h("tbody", null, rows.length ? rows : h("tr", null, h("td", { colspan: "7", class: "muted" }, "No reviews match this filter."))))),
+      h("p", { class: "muted", style: "font-size:.82rem" }, "Team review target: 20 school days from the flag (weekends skipped; holidays not counted)."));
+  }
+
+  // ---------- New review (triage + stage 1) ----------
+  function newReviewView() {
+    const wrap = h("div", { class: "panel" });
+    const triage = h("fieldset", null, h("legend", null, "First: who raised this concern?"),
+      ...[["librarian", "I did, or another district librarian, through professional practice (cataloging, platform metadata, reviews, student or teacher feedback about fit)"],
+        ["parent", "A parent or guardian"], ["student", "A student"], ["staff", "A teacher, staff member or administrator"]]
+        .map(([v, l]) => h("label", { class: "c" }, h("input", { type: "radio", name: "origin", value: v, onchange: () => update() }), h("span", null, l))));
+    const body = h("div", { style: "display:grid;gap:16px" });
+    function update() {
+      const o = (document.querySelector('input[name="origin"]:checked') || {}).value;
+      body.replaceChildren();
+      if (!o) return;
+      if (o !== "librarian") { body.append(redirectNotice(o)); return; }
+      body.append(flagForm(null, async (data) => {
+        const id = newId(); const now = new Date().toISOString();
+        const rec = { ...data, id, flaggedBy: S.uid || null, flaggedAt: now, targetAt: addSchoolDays(now, 20), evidence: {}, applied: {}, withdrawn: false, updatedAt: now };
+        await S.db.collection("reviews").doc(id).set(rec);
+        S.forms.__new = null; toast("Review " + id + " started"); open(id);
+      }));
+    }
+    wrap.append(h("div", null, h("span", { class: "eyebrow" }, "Stage 1 · Flagging librarian"), h("h2", { style: "margin-top:6px" }, "Start a review")), triage, body);
+    return wrap;
+  }
+  function redirectNotice(o) {
+    const who = { parent: "a parent or guardian", student: "a student", staff: "a teacher, staff member or administrator" }[o];
+    return h("div", { class: "notice warn", style: "display:grid;gap:10px" },
+      h("strong", null, "This is a reconsideration request, not a reclassification."),
+      h("p", null, `A concern from ${who} follows the district process in Board Policy IF. Do not start a review here, and do not move or change the title's setting.`),
+      h("ol", { style: "margin:0;padding-left:20px;display:grid;gap:4px" },
+        h("li", null, "Meet with the person informally. Explain the selection policy and the process."),
+        h("li", null, "Report the concern to your building principal."),
+        h("li", null, "If it isn't resolved, the principal gives them the district's Request for Review form."),
+        h("li", null, "The title stays available while the district reviews it.")),
+      o === "staff" ? h("p", null, "Administrators follow the same policy as the public. They cannot remove a title, or order it moved, outside Policy IF (Case v. Unified School District No. 233, 1995).") : null);
+  }
+  function flagForm(r, onSave) {
+    r = r || {};
+    const f = h("form", null,
+      h("div", { class: "grid2" },
+        field("Title", txt("f-title", r.title)),
+        field("Author", txt("f-author", r.author)),
+        field("ISBN", txt("f-isbn", r.isbn, "978…")),
+        field("Format", sel("f-format", FORMATS, r.format, "Choose…")),
+        field("Platform or location", txt("f-platform", r.platform), "e.g. the digital platform, or schools holding print copies"),
+        field("Platform audience setting now", txt("f-setting", r.settingBefore), "digital titles"),
+        field("Current grade band", sel("f-current", BANDS, r.currentBand, "Choose…")),
+        field("Proposed grade band", sel("f-proposed", BANDS, r.proposedBand, "Choose…"), "leave as is for a metadata fix"),
+        h("div", { class: "full" }, chk("f-recordonly", r.recordOnly, "This is a metadata fix only. The title should stay at its current grade band.")),
+        h("div", { class: "full" }, field("How the mismatch was noticed", area("f-noticed", r.noticed, "Cataloging, platform metadata, a professional review, student or teacher feedback about fit…")))),
+      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, r.id ? "Save changes" : "Start review"), h("span", { class: "muted", id: "f-msg" })));
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = { title: val("f-title"), author: val("f-author"), isbn: val("f-isbn"), format: val("f-format"), platform: val("f-platform"), settingBefore: val("f-setting"), currentBand: val("f-current"), proposedBand: val("f-proposed"), recordOnly: val("f-recordonly"), noticed: val("f-noticed") };
+      if (data.recordOnly) data.proposedBand = data.currentBand || data.proposedBand;
+      const miss = [];
+      if (!data.title) miss.push("title"); if (!data.author) miss.push("author"); if (!data.format) miss.push("format"); if (!data.currentBand) miss.push("current grade band");
+      if (!data.recordOnly && (!data.proposedBand || data.proposedBand === data.currentBand)) miss.push("a proposed grade band different from the current one");
+      if (miss.length) { $("#f-msg").textContent = "Add " + miss.join(", ") + "."; return; }
+      if (!r.id) {
+        const dupe = [...S.reviews.values()].find(x => !x.withdrawn && ((data.isbn && x.isbn === data.isbn) || x.title.toLowerCase() === data.title.toLowerCase()));
+        if (dupe && !f.dataset.dupeOk) {
+          const recent = (Date.now() - new Date(dupe.flaggedAt)) < 365 * 864e5;
+          $("#f-msg").textContent = `${dupe.id} already covers this title${recent ? " and was opened within the past year" : ""}. Press Start review again to open a new one anyway.`;
+          f.dataset.dupeOk = "1"; return;
+        }
+      }
+      try { $("#f-msg").textContent = "Saving…"; await onSave(data); } catch (err) { $("#f-msg").textContent = "Couldn't save: " + (err && err.message || "try again") + "."; }
+    });
+    return f;
+  }
+
+  // ---------- Detail ----------
+  function open(id) { S.openId = id; S.tab = "detail"; S.forms = {}; try { history.replaceState(null, "", "#" + id); } catch (_) {} render(); window.scrollTo({ top: 0 }); }
+  function go(tab) { S.tab = tab; S.openId = null; try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {} render(); }
+
+  function detailView(r) {
+    const st = stageOf(r); const g = gates(r);
+    const box = h("div", { style: "display:grid;gap:16px" });
+    box.append(h("div", { class: "row" }, h("button", { class: "btn link", onclick: () => go("log") }, "← Review log")));
+    box.append(h("div", { class: "panel dhead" },
+      h("span", { class: "eyebrow mono" }, r.id),
+      h("h2", { style: "font-size:1.45rem" }, r.title), h("p", { class: "muted" }, [r.author, r.format, r.isbn].filter(Boolean).join(" · ")),
+      h("div", { class: "row" }, h("span", { class: "pill " + st.cls }, st.n >= 1 && st.n <= 5 ? `Stage ${st.n}: ${st.label}` : st.label),
+        h("span", { class: "muted mono", style: "font-size:.85rem" }, "Flagged " + fmtDate(r.flaggedAt) + " by " + nameOf(r.flaggedBy) + " · team review due " + fmtDate(r.targetAt))),
+      h("div", { class: "stepper", "aria-label": "Progress" }, STAGES.map(s => h("div", { class: "step " + (st.n > s.n ? "done" : st.n === s.n ? "now" : "") }, s.n + " ", h("span", { class: "lbl" }, s.name)))),
+      r.withdrawn ? h("div", { class: "notice" }, "Withdrawn " + fmtDate(r.withdrawnAt) + (r.withdrawnNote ? ": " + r.withdrawnNote : ".")) : null));
+
+    const locked = (n) => r.withdrawn || st.n < n;
+    box.append(stagePanel(1, r, g, false, () => summaryKV([["Platform or location", r.platform], ["Audience setting now", r.settingBefore], ["Current grade band", r.currentBand], ["Proposed grade band", r.recordOnly ? "No change (metadata fix)" : r.proposedBand], ["How noticed", r.noticed]]),
+      () => flagForm(r, async (data) => { await S.db.collection("reviews").doc(r.id).update({ ...data, updatedAt: new Date().toISOString() }); delete S.forms.flag; toast("Saved"); render(); })));
+    box.append(stagePanel(2, r, g, locked(2), () => evidenceSummary(r), () => evidenceForm(r)));
+    box.append(teamPanel(r, g, locked(3)));
+    box.append(decisionPanel(r, g, locked(4)));
+    box.append(applyPanel(r, g, locked(5)));
+    box.append(discussionPanel(r));
+    if (S.canEdit && !r.withdrawn && st.n !== 6) box.append(withdrawPanel(r));
+    return box;
+  }
+
+  // ---------- Discussion ----------
+  // Each person's posts live in their own document (discussion/<their id>), so only they (or an Editor) can change them.
+  function postsFor(rid) {
+    const out = [];
+    for (const [uid, d] of S.disc) for (const [pid, p] of Object.entries(d?.posts || {})) if (p && p.rid === rid) out.push({ ...p, pid, uid });
+    return out.sort((a, b) => (a.at || "").localeCompare(b.at || ""));
+  }
+  function discBadge(rid) {
+    const ps = postsFor(rid).filter(p => !p.deleted); if (!ps.length) return null;
+    const openQ = ps.filter(p => p.kind === "question" && !p.resolved).length;
+    return h("div", { class: "muted", style: "font-size:.8rem;margin-top:4px" }, `${ps.length} post${ps.length === 1 ? "" : "s"}`, openQ ? h("span", { class: "openq" }, ` · ${openQ} open question${openQ === 1 ? "" : "s"}`) : null);
+  }
+  async function writePost(pid, post) {
+    const ref = S.db.collection("discussion").doc(S.uid);
+    if (S.myDisc) await ref.update({ posts: { [pid]: post } }); else await ref.set({ posts: { [pid]: post } });
+  }
+  async function patchPost(p, patch) {
+    // Your own post: write your document. Someone else's (Editors only): write theirs.
+    const ref = S.db.collection("discussion").doc(p.uid);
+    await ref.update({ posts: { [p.pid]: patch } });
+  }
+  const newPid = () => "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  function composer(key, r, parent, onDone) {
+    if (S.forms[key]) return S.forms[key];
+    const kindSel = parent ? null : h("div", { class: "row", role: "radiogroup", "aria-label": "Post type" },
+      h("label", { class: "c" }, h("input", { type: "radio", name: key + "-kind", value: "question", checked: true }), h("span", null, "Question")),
+      h("label", { class: "c" }, h("input", { type: "radio", name: key + "-kind", value: "comment" }), h("span", null, "Note")));
+    const ta = h("textarea", { id: key + "-text", placeholder: parent ? "Write a reply…" : "Ask the team a question or share a note about this title…", style: "min-height:70px" });
+    const msg = h("span", { class: "muted" });
+    const f = h("form", { class: "composer" }, kindSel, ta,
+      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, parent ? "Reply" : "Post"),
+        parent ? h("button", { class: "btn link", type: "button", onclick: () => { delete S.forms[key]; onDone && onDone(); render(); } }, "Cancel") : null, msg));
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const text = ta.value.trim(); if (!text) { msg.textContent = "Write something first."; return; }
+      const kindEl = f.querySelector(`input[name="${key}-kind"]:checked`);
+      const post = { rid: r.id, parent: parent || null, kind: parent ? "reply" : (kindEl ? kindEl.value : "comment"), text, at: new Date().toISOString(), resolved: false, deleted: false };
+      try { msg.textContent = "Posting…"; await writePost(newPid(), post); delete S.forms[key]; onDone && onDone(); toast(parent ? "Reply posted" : "Posted"); render(); }
+      catch (err) { msg.textContent = "Couldn't post: " + (err && err.message || "try again") + "."; }
+    });
+    S.forms[key] = f; return f;
+  }
+
+  function discussionPanel(r) {
+    const all = postsFor(r.id); const kids = new Map();
+    for (const p of all) { const k = p.parent || "root"; if (!kids.has(k)) kids.set(k, []); kids.get(k).push(p); }
+    const live = all.filter(p => !p.deleted); const openQ = live.filter(p => p.kind === "question" && !p.resolved).length;
+    const canPost = !!(S.uid && S.canWrite);
+    const p = h("section", { class: "panel stage" },
+      h("div", { class: "sh" }, h("div", null, h("span", { class: "eyebrow" }, "Whole team · any stage"), h("h3", { style: "margin-top:4px;font-size:1.1rem" }, "Discussion")),
+        h("span", { class: "muted", style: "font-size:.85rem" }, `${live.length} post${live.length === 1 ? "" : "s"}${openQ ? ` · ${openQ} open question${openQ === 1 ? "" : "s"}` : ""}`)),
+      h("p", { class: "muted", style: "font-size:.88rem" }, "Ask about the title, the evidence or a recommendation. Keep student names and reading records out of posts."));
+    if (canPost) p.append(composer("disc-new", r, null));
+    const tree = h("div", { class: "thread" });
+    const drawn = (list, depth) => list.map(post => postNode(post, r, kids, depth));
+    const roots = (kids.get("root") || []).slice().reverse(); // newest top-level first
+    if (roots.length) tree.append(...drawn(roots, 0)); else tree.append(h("p", { class: "muted" }, "No posts yet."));
+    p.append(tree);
+    return p;
+  }
+
+  function postNode(post, r, kids, depth) {
+    const mine = post.uid === S.uid; const replies = kids.get(post.pid) || [];
+    const canMod = mine || S.canEdit; const canPost = !!(S.uid && S.canWrite);
+    const node = h("article", { class: "post" + (post.kind === "question" ? " q" : "") + (post.resolved ? " resolved" : "") });
+    const head = h("div", { class: "ph" }, h("strong", null, post.deleted ? "Deleted post" : nameOf(post.uid)),
+      post.kind === "question" && !post.deleted ? h("span", { class: "pill " + (post.resolved ? "done" : "s3") }, post.resolved ? "Resolved" : "Open question") : null,
+      h("span", { class: "muted mono", style: "font-size:.78rem" }, fmtDate(post.at) + (post.editedAt ? " · edited" : "")));
+    node.append(head);
+    if (post.deleted) node.append(h("p", { class: "muted" }, "This post was removed."));
+    else node.append(h("p", { class: "ptext" }, post.text));
+    if (!post.deleted) {
+      const acts = h("div", { class: "row pacts" });
+      const rkey = "reply-" + post.pid;
+      if (canPost && depth < 6) acts.append(h("button", { class: "btn link", onclick: () => { composer(rkey, r, post.pid); render(); setTimeout(() => { const t = document.getElementById(rkey + "-text"); t && t.focus(); }, 0); } }, "Reply"));
+      if (post.kind === "question" && canMod) acts.append(h("button", { class: "btn link", onclick: async () => { try { await patchPost(post, { resolved: !post.resolved }); } catch (_) { toast("Couldn't update. Try again."); } } }, post.resolved ? "Reopen" : "Mark resolved"));
+      if (canMod) acts.append(h("button", { class: "btn link", onclick: (e) => {
+        const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Confirm delete"; return; }
+        patchPost(post, { deleted: true, text: "", editedAt: new Date().toISOString() }).catch(() => toast("Couldn't delete. Try again."));
+      } }, "Delete"));
+      node.append(acts);
+      if (S.forms[rkey]) node.append(S.forms[rkey]);
+    }
+    if (replies.length) node.append(h("div", { class: "replies" + (depth >= 3 ? " flat" : "") }, replies.map(c => postNode(c, r, kids, depth + 1))));
+    return node;
+  }
+  function stageHeader(n, g, extra) {
+    const s = STAGES[n - 1];
+    return h("div", { class: "sh" }, h("div", null, h("span", { class: "eyebrow" }, `Stage ${n} · ${s.who}`), h("h3", { style: "margin-top:4px;font-size:1.1rem" }, s.name)), extra || null);
+  }
+  const gateList = (items) => h("ul", { class: "gates" }, items.map(([l, ok]) => h("li", { class: ok ? "ok" : "" }, l)));
+  function summaryKV(pairs) { return h("dl", { class: "kv" }, pairs.filter(p => p[1]).flatMap(([k, v]) => [h("dt", null, k), h("dd", null, v)])); }
+
+  function stagePanel(n, r, g, isLocked, summary, formFn) {
+    const key = STAGES[n - 1].key; const editing = !!S.forms[key];
+    const canEditStage = S.canWrite && !r.withdrawn && !isLocked && S.decisions.get(r.id) == null;
+    const p = h("section", { class: "panel stage" + (isLocked ? " locked" : "") },
+      stageHeader(n, g, canEditStage && !editing ? h("button", { class: "btn", onclick: () => { S.forms[key] = formFn(); render(); } }, hasContent(r, key) ? "Edit" : "Fill in") : null));
+    if (isLocked) { p.append(h("p", { class: "muted" }, "Opens when the previous stage is complete.")); return p; }
+    p.append(gateList(g[key]));
+    if (editing) p.append(S.forms[key], h("div", null, h("button", { class: "btn link", onclick: () => { delete S.forms[key]; render(); } }, "Cancel")));
+    else p.append(hasContent(r, key) ? summary() : h("p", { class: "muted" }, "Not started."));
+    return p;
+  }
+  const hasContent = (r, key) => key === "flag" ? true : key === "evidence" ? Object.keys(r.evidence || {}).length > 0 : false;
+
+  function evidenceSummary(r) {
+    const e = r.evidence || {};
+    return h("div", { style: "display:grid;gap:12px" }, summaryKV([
+      ["Read in full", e.readFull ? "Yes" + (e.readDate ? ", " + fmtDate(e.readDate + "T12:00:00") : "") : "Not yet"],
+      ...(e.sources || []).filter(s => s && s.source).map((s, i) => ["Review " + (i + 1), s.source + (s.grades ? " · " + s.grades : "")]),
+      ["Publisher age range", e.publisherAge], ["AR interest level", e.arIL], ["AR book level", e.arBL], ["Awards or lists", e.awards], ["Curriculum connections", e.curriculum],
+      ["The work as a whole", e.summary], ["Basis", (e.basis || []).join("; ")],
+    ]));
+  }
+  function evidenceForm(r) {
+    const e = r.evidence || {}; const src = (e.sources || []).concat([{}, {}, {}]).slice(0, 3);
+    const f = h("form", null,
+      h("div", { class: "grid2" },
+        h("div", { class: "full" }, chk("e-read", e.readFull, "I have read the whole work, not excerpts or online summaries.")),
+        field("Date finished", h("input", { type: "date", id: "e-date", value: e.readDate || "" })),
+        field("Publisher age range", txt("e-pub", e.publisherAge, "e.g. ages 12 and up"))),
+      h("fieldset", null, h("legend", null, "Professional reviews (at least two)"),
+        src.map((s, i) => h("div", { class: "grid3" }, field(`Source ${i + 1}${i === 2 ? " (optional)" : ""}`, txt(`e-s${i}`, s.source, "School Library Journal, Booklist, Kirkus, The Horn Book…")), field("Recommended grades", txt(`e-g${i}`, s.grades, "e.g. Gr 7 up"))))),
+      h("div", { class: "grid2" },
+        field("AR interest level", sel("e-ar", AR, e.arIL, "Choose…")),
+        field("AR book level", txt("e-bl", e.arBL, "e.g. 4.6")),
+        field("Awards or recommended lists", txt("e-aw", e.awards)),
+        field("Curriculum connections", txt("e-cu", e.curriculum)),
+        h("div", { class: "full" }, field("The work as a whole", area("e-sum", e.summary, "Theme, maturity and complexity across the whole book. Who is it written for?")))),
+      h("fieldset", null, h("legend", null, "Basis for reclassification (choose all that apply)"), BASIS.map((b, i) => chk(`e-b${i}`, (e.basis || []).includes(b), b))),
+      h("fieldset", null, h("legend", null, "Never grounds on their own"), h("ul", { style: "margin:0;padding-left:20px;font-size:.88rem;display:grid;gap:2px" }, NOT_GROUNDS.map(t => h("li", null, t))),
+        chk("e-conf", e.confirm, "My recommendation does not rest on any of these.")),
+      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Save evidence"), h("span", { class: "muted", id: "e-msg" })));
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const evidence = { readFull: val("e-read"), readDate: val("e-date"), publisherAge: val("e-pub"),
+        sources: [0, 1, 2].map(i => ({ source: val(`e-s${i}`), grades: val(`e-g${i}`) })).filter(s => s.source),
+        arIL: val("e-ar"), arBL: val("e-bl"), awards: val("e-aw"), curriculum: val("e-cu"), summary: val("e-sum"),
+        basis: BASIS.filter((_, i) => val(`e-b${i}`)), confirm: val("e-conf") };
+      try { $("#e-msg").textContent = "Saving…"; await S.db.collection("reviews").doc(r.id).update({ evidence, updatedAt: new Date().toISOString() }); delete S.forms.evidence; toast("Evidence saved"); render(); }
+      catch (err) { $("#e-msg").textContent = "Couldn't save: " + (err && err.message || "try again") + "."; }
+    });
+    return f;
+  }
+
+  function assignBlock(r) {
+    const ids = assigned(r); const votes = allVotesFor(r.id); const decided = S.decisions.has(r.id);
+    const list = h("div", { class: "assignees" }, ids.length ? ids.map(uid => {
+      const v = votes.find(x => x.uid === uid);
+      return h("div", { class: "assignee" }, h("span", { class: "who" }, nameOf(uid)),
+        h("span", { class: "pill " + (v ? "done" : "s3") }, v ? "Recommended" : "Waiting"),
+        S.canEdit && !v && !decided && !r.withdrawn ? h("a", { class: "maillink", href: gmailUrl(r, [uid]), target: "_blank", rel: "noopener" }, "Email assignment") : null,
+        S.canEdit && !decided && !r.withdrawn ? h("button", { class: "btn link", "aria-label": "Remove " + nameOf(uid), onclick: () => setReviewers(r, ids.filter(x => x !== uid)) }, "Remove") : null);
+    }) : h("p", { class: "muted" }, S.canEdit ? "No reviewers assigned yet. Assign at least three, from at least two grade bands." : "The Director of School Libraries hasn't assigned reviewers yet."));
+    const waiting = ids.filter(uid => !votes.some(x => x.uid === uid));
+    const box = h("div", { class: "assignbox" },
+      h("div", { class: "row", style: "justify-content:space-between" }, h("h3", null, "Assigned reviewers"),
+        S.canEdit && waiting.length > 1 && !decided && !r.withdrawn ? h("a", { class: "btn mailbtn", href: gmailUrl(r, waiting), target: "_blank", rel: "noopener" }, `Email all ${waiting.length} waiting`) : null),
+      list,
+      S.canEdit && ids.length ? h("p", { class: "muted", style: "font-size:.82rem" }, "Email links open a pre-written message in Gmail. Check it and press Send. Nothing is sent until you do.") : null);
+    if (S.canEdit && !decided && !r.withdrawn) {
+      if (!S.forms.assign) {
+        const q = h("input", { type: "text", id: "as-q", placeholder: "Search people by name", autocomplete: "off" });
+        const results = h("div", { class: "results", role: "list" });
+        let tmr = null, n = 0;
+        const run = async () => {
+          const my = ++n; let hits = [];
+          try { hits = S.user && S.user.search ? await S.user.search(q.value.trim()) : []; } catch (_) {}
+          if (my !== n) return;
+          const cur = assigned(S.reviews.get(r.id));
+          results.replaceChildren(...(hits || []).filter(p => p && p.id && !cur.includes(p.id)).slice(0, 8).map(p =>
+            h("div", { class: "hit", role: "listitem" }, h("span", null, p.name || "Unnamed person", p.email ? h("span", { class: "muted", style: "font-size:.82rem" }, " · " + p.email) : null), h("button", { class: "btn", type: "button", onclick: () => { S.names[p.id] = p.name || ""; if (p.email) S.emails[p.id] = p.email; setReviewers(S.reviews.get(r.id), [...assigned(S.reviews.get(r.id)), p.id]); } }, "Assign"))));
+          if (!results.children.length) results.append(h("p", { class: "muted", style: "font-size:.85rem" }, q.value.trim() ? "No matches. People need access to this page before they can be assigned." : "Type a name to search."));
+        };
+        q.addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(run, 250); });
+        q.addEventListener("focus", () => { if (!results.children.length) run(); });
+        S.forms.assign = h("div", { class: "assignpick" }, field("Add a reviewer", q, "they must have access to this page"), results);
+      }
+      box.append(S.forms.assign);
+    }
+    return box;
+  }
+  const PAGE_URL = location.href.split("#")[0];
+  function gmailUrl(r, uids) {
+    const to = uids.map(u => S.emails[u]).filter(Boolean).join(",");
+    const names = uids.map(u => S.names[u]).filter(Boolean);
+    const greet = names.length === 1 ? names[0].split(" ")[0] : "everyone";
+    const move = r.recordOnly ? `a catalog/platform metadata fix (staying at ${r.currentBand})` : `possible reclassification from ${r.currentBand} to ${r.proposedBand}`;
+    const subject = `Reclassification review assigned: ${r.title} (${r.id})`;
+    const body = [
+      `Hi ${greet},`, "",
+      `You've been assigned to review "${r.title}" by ${r.author}${r.format ? " (" + r.format + ")" : ""} for ${move}.`, "",
+      "Please:",
+      "1. Read the whole work, not excerpts or summaries.",
+      "2. Look over the evidence the flagging librarian gathered.",
+      `3. Record your recommendation (retain, reclassify or correct the record) in the Reclassification Review tool by ${fmtDate(r.targetAt)}.`, "",
+      `Open the review: ${PAGE_URL}#${r.id}`, "",
+      "Questions can go in the review's Discussion section so the whole team sees them.", "",
+      "Thank you,",
+    ].join("\n");
+    return "https://mail.google.com/mail/?view=cm&fs=1" + (to ? "&to=" + encodeURIComponent(to) : "") + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  }
+  async function setReviewers(r, ids) {
+    try { await S.db.collection("reviews").doc(r.id).update({ reviewers: [...new Set(ids)], assignedAt: new Date().toISOString(), updatedAt: new Date().toISOString() }); toast("Reviewers updated"); }
+    catch (err) { toast("Couldn't update reviewers. Try again."); }
+  }
+
+  function teamPanel(r, g, isLocked) {
+    const p = h("section", { class: "panel stage" + (isLocked ? " locked" : "") }, stageHeader(3, g));
+    if (!r.withdrawn) p.append(assignBlock(r));
+    if (isLocked) { p.append(h("p", { class: "muted" }, "Recommendations open once the evidence is complete. Reviewers can be assigned now.")); return p; }
+    const votes = votesFor(r.id); const t = tally(r.id); const decided = S.decisions.has(r.id);
+    p.append(gateList(g.team));
+    p.append(h("div", { class: "tally" }, Object.entries(OUTCOMES).map(([k, l]) => h("span", null, `${l}: ${t[k]}`))));
+    p.append(h("div", { class: "votes" }, votes.length ? votes.map(v => h("div", { class: "vote" },
+      h("div", { class: "vh" }, h("strong", null, nameOf(v.uid)), h("span", { class: "muted" }, v.band), h("span", { class: "pill s4" }, OUTCOMES[v.outcome] + (v.outcome === "reclassify" && v.toBand ? " → " + v.toBand : "")), h("span", { class: "muted mono", style: "font-size:.8rem" }, fmtDate(v.at))),
+      h("p", null, v.reason || ""))) : h("p", { class: "muted" }, "No recommendations yet.")));
+    if (!S.uid || !S.canWrite || decided || r.withdrawn) { if (decided) p.append(h("p", { class: "muted" }, "Recommendations closed: the Director of School Libraries has decided.")); return p; }
+    if (!assigned(r).includes(S.uid)) { p.append(h("p", { class: "muted" }, assigned(r).length ? "Only assigned reviewers add recommendations. Use the discussion below to share a view." : "Recommendations open once the Director of School Libraries assigns reviewers.")); return p; }
+    if (!S.forms.team) S.forms.team = voteForm(r);
+    p.append(h("div", { style: "border-top:1px solid var(--line);padding-top:16px;display:grid;gap:12px" }, h("h3", null, votes.some(v => v.uid === S.uid) ? "Change your recommendation" : "Add your recommendation"), S.forms.team));
+    return p;
+  }
+  function voteForm(r) {
+    const mine = S.myBallot?.votes?.[r.id] || {};
+    const f = h("form", null,
+      h("div", { class: "grid2" },
+        field("Your grade band", sel("v-band", BANDS, mine.band, "Choose…")),
+        field("Recommendation", sel("v-out", Object.entries(OUTCOMES), mine.outcome, "Choose…")),
+        field("If reclassify, to which band?", sel("v-to", BANDS, mine.toBand || r.proposedBand, "Choose…")),
+        h("div", { class: "full" }, field("Reasons, tied to the selection criteria", area("v-why", mine.reason, "Interest level, reviewers' grades, the work as a whole, curriculum fit…"))),
+        h("div", { class: "full" }, chk("v-read", mine.readFull, "I read the whole work and the evidence before recommending."))),
+      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Save recommendation"), h("span", { class: "muted", id: "v-msg" })));
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const v = { band: val("v-band"), outcome: val("v-out"), toBand: val("v-out") === "reclassify" ? val("v-to") : "", reason: val("v-why"), readFull: val("v-read"), at: new Date().toISOString() };
+      if (!v.band || !v.outcome || !v.reason) { $("#v-msg").textContent = "Add your grade band, a recommendation and your reasons."; return; }
+      if (!v.readFull) { $("#v-msg").textContent = "Read the whole work before recommending."; return; }
+      if (v.outcome === "reclassify" && !v.toBand) { $("#v-msg").textContent = "Choose the band to move it to."; return; }
+      try {
+        $("#v-msg").textContent = "Saving…";
+        const ref = S.db.collection("ballots").doc(S.uid);
+        if (S.myBallot) await ref.update({ votes: { [r.id]: v } }); else await ref.set({ votes: { [r.id]: v } });
+        delete S.forms.team; toast("Recommendation saved"); render();
+      } catch (err) { $("#v-msg").textContent = "Couldn't save: " + (err && err.message || "try again") + "."; }
+    });
+    return f;
+  }
+
+  function decisionPanel(r, g, isLocked) {
+    const p = h("section", { class: "panel stage" + (isLocked ? " locked" : "") }, stageHeader(4, g));
+    const d = S.decisions.get(r.id);
+    if (d && d.outcome) {
+      p.append(gateList(g.decision), summaryKV([["Outcome", OUTCOMES[d.outcome] + (d.outcome === "reclassify" && d.toBand ? " to " + d.toBand : "")], ["Reasons", d.note], ["Approved by", nameOf(d.by) + " · " + fmtDate(d.at)]]));
+      return p;
+    }
+    if (isLocked) { p.append(h("p", { class: "muted" }, "Opens once the team has three or more recommendations from two or more grade bands.")); return p; }
+    p.append(gateList(g.decision));
+    const t = tally(r.id); const top = Object.entries(t).sort((a, b) => b[1] - a[1]); const lead = top[0][1] > top[1][1] ? top[0][0] : null;
+    p.append(h("p", null, lead ? `The team leans ${OUTCOMES[lead].toLowerCase()} (${t[lead]} of ${votesFor(r.id).length}).` : "The team is split. Talk it through together in the discussion below before recording the outcome."));
+    if (!S.canEdit) { p.append(h("p", { class: "muted" }, "Waiting for the Director of School Libraries. Only people with Editor access to this page can record the decision.")); return p; }
+    if (!S.forms.decision) {
+      const f = h("form", null, h("div", { class: "grid2" },
+        field("Outcome", sel("d-out", Object.entries(OUTCOMES), lead || "", "Choose…")),
+        field("If reclassify, new grade band", sel("d-to", BANDS, r.proposedBand, "Choose…")),
+        h("div", { class: "full" }, field("Reasons, tied to Policy IF selection criteria", area("d-note", "", "")))),
+        h("div", { class: "notice", style: "font-size:.86rem" }, "Removal is not an outcome of this process. Only the district's Policy IF process can remove a title."),
+        h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Approve outcome"), h("span", { class: "muted", id: "d-msg" })));
+      f.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const dec = { outcome: val("d-out"), toBand: val("d-out") === "reclassify" ? val("d-to") : "", note: val("d-note"), by: S.uid || null, at: new Date().toISOString() };
+        if (!dec.outcome || !dec.note) { $("#d-msg").textContent = "Choose an outcome and record the reasons."; return; }
+        if (dec.outcome === "reclassify" && !dec.toBand) { $("#d-msg").textContent = "Choose the new grade band."; return; }
+        try { $("#d-msg").textContent = "Saving…"; await S.db.collection("decisions").doc(r.id).set(dec); delete S.forms.decision; toast("Decision recorded"); render(); }
+        catch (err) { $("#d-msg").textContent = "Couldn't save: " + (err && err.message || "try again") + "."; }
+      });
+      S.forms.decision = f;
+    }
+    p.append(S.forms.decision);
+    return p;
+  }
+
+  function applyPanel(r, g, isLocked) {
+    const p = h("section", { class: "panel stage" + (isLocked ? " locked" : "") }, stageHeader(5, g));
+    if (isLocked) { p.append(h("p", { class: "muted" }, "Opens once the decision is approved.")); return p; }
+    const d = S.decisions.get(r.id); const a = r.applied || {}; const digital = (r.format || "").startsWith("Digital");
+    p.append(gateList(g.apply));
+    const done = g.apply.every(x => x[1]);
+    if (done) { p.append(summaryKV([["Setting before", r.settingBefore], ["Setting after", a.settingAfter], ["Vendor told of metadata error", a.vendor ? "Yes" : ""], ["Confirmed by", nameOf(a.by) + " · " + fmtDate(a.at)]]), h("div", { class: "notice good" }, "Review closed and logged.")); return p; }
+    if (!S.canWrite) return p;
+    if (!S.forms.apply) {
+      const retain = d.outcome === "retain";
+      const f = h("form", null,
+        retain ? h("p", null, "Outcome is retain: nothing changes on the platform or shelf. Tell building librarians the review is closed.") : h("p", null, d.outcome === "reclassify" ? `Move to ${d.toBand || r.proposedBand}.` : "Fix the platform or catalog metadata only."),
+        h("div", { style: "display:grid;gap:8px" },
+          !retain && digital ? chk("a-plat", a.platform, "Platform audience or grade-band setting changed for every school") : null,
+          !retain && !digital ? chk("a-move", a.moved, "Print copies moved in every building that holds them") : null,
+          !retain ? chk("a-cat", a.catalog, "Catalog record updated") : null,
+          !retain && digital ? chk("a-ven", a.vendor, "Vendor told about the metadata error (if any)") : null,
+          chk("a-not", a.notified, "Building librarians notified before the change took effect")),
+        !retain && digital ? field("Audience setting after", txt("a-after", a.settingAfter, "as shown on the platform")) : null,
+        h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Save"), h("span", { class: "muted", id: "a-msg" })));
+      f.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const applied = { platform: val("a-plat") || false, moved: val("a-move") || false, catalog: val("a-cat") || false, vendor: val("a-ven") || false, notified: val("a-not") || false, settingAfter: val("a-after") || "", by: S.uid || null, at: new Date().toISOString() };
+        try { $("#a-msg").textContent = "Saving…"; await S.db.collection("reviews").doc(r.id).update({ applied, updatedAt: new Date().toISOString() }); delete S.forms.apply; toast("Saved"); render(); }
+        catch (err) { $("#a-msg").textContent = "Couldn't save: " + (err && err.message || "try again") + "."; }
+      });
+      S.forms.apply = f;
+    }
+    p.append(S.forms.apply);
+    return p;
+  }
+
+  function withdrawPanel(r) {
+    if (!S.forms.withdraw) {
+      const f = h("form", { class: "row" }, h("input", { type: "text", id: "w-note", placeholder: "Reason, e.g. duplicate of another review", style: "flex:1;min-width:200px" }),
+        h("button", { class: "btn", type: "submit" }, "Withdraw review"));
+      f.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        if (!f.dataset.sure) { f.dataset.sure = "1"; f.querySelector("button").textContent = "Confirm withdraw"; return; }
+        await S.db.collection("reviews").doc(r.id).update({ withdrawn: true, withdrawnNote: val("w-note"), withdrawnAt: new Date().toISOString() });
+        delete S.forms.withdraw; toast("Review withdrawn"); render();
+      });
+      S.forms.withdraw = f;
+    }
+    return h("details", { class: "panel" }, h("summary", { style: "cursor:pointer;font-weight:500" }, "Withdraw this review"), h("div", { style: "margin-top:12px;display:grid;gap:8px" }, h("p", { class: "muted", style: "font-size:.88rem" }, "The record stays in the log, marked withdrawn."), S.forms.withdraw));
+  }
+
+  // ---------- Wiring ----------
+  document.getElementById("tab-log").addEventListener("click", () => go("log"));
+  document.getElementById("tab-new").addEventListener("click", () => { S.forms.__new = S.forms.__new || null; go("new"); });
+  renderModel(); render();
+
+  (async () => {
+    if (!window.claude || !window.claude.use) { status("The shared review log needs the claude.ai viewer. Open this page in claude.ai to use it.", "warn"); return; }
+    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    S.db = db; S.user = user;
+    if (user) {
+      try { S.uid = await user.id(); } catch (_) {}
+      try { S.canEdit = !!(await user.canEdit()); } catch (_) {}
+      try { const c = await user.can("data.write"); S.canWrite = c !== false; } catch (_) {}
+    }
+    if (!db) { status("Sign in to claude.ai to see and add reviews.", "warn"); render(); return; }
+    if (!S.canWrite) status("You can read the log but not add to it. Ask the page owner for Contributor access.", null);
+    const timer = setTimeout(() => { if (!S.loaded.reviews) status("The review log can't be reached yet. It will appear when the connection returns.", "warn"); }, 10000);
+    const fail = (e) => status("The review log stopped updating (" + (e && e.code || "error") + "). Reload the page to reconnect.", "crit");
+    db.collection("reviews").onSnapshot((snap) => {
+      S.reviews = new Map(snap.docs.map(d => [d.id, { ...d.data(), id: d.id }]));
+      if (!snap.metadata.fromCache) { S.loaded.reviews = true; clearTimeout(timer); if (S.canWrite) status(null); }
+      if (!S.openId && location.hash.length > 1 && S.reviews.has(location.hash.slice(1))) { S.openId = location.hash.slice(1); S.tab = "detail"; }
+      render(); resolveNames();
+    }, fail);
+    db.collection("decisions").onSnapshot((snap) => { S.decisions = new Map(snap.docs.map(d => [d.id, d.data()])); S.loaded.decisions = true; render(); resolveNames(); }, fail);
+    db.collection("ballots").onSnapshot((snap) => {
+      S.ballots = new Map(snap.docs.map(d => [d.id, d.data()]));
+      S.myBallot = S.uid ? S.ballots.get(S.uid) || null : null;
+      S.loaded.ballots = true; render(); resolveNames();
+    }, fail);
+    db.collection("discussion").onSnapshot((snap) => {
+      S.disc = new Map(snap.docs.map(d => [d.id, d.data()]));
+      S.myDisc = S.uid ? S.disc.get(S.uid) || null : null;
+      render(); resolveNames();
+    }, fail);
+  })();
+})();
+</script>
+
+</body>
+</html>
